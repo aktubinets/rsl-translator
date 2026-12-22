@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1220" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Жесты" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🤟%3C/text%3E%3C/svg%3E" />
+<title>База жестов — словарь переводчика</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#181c2e; --panel2:#20253b; --line:#2c3350;
+    --text:#e8ecf6; --muted:#a3acc8; --accent:#6c8cff; --accent2:#46d39a;
+    --warn:#ffb347; --danger:#ff6b81; --rec:#ff5470;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text)}
+  header{padding:10px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px}
+  header h1{font-size:18px; margin:0; font-weight:650; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  [data-page=tr] .base-only, [data-page=base] .tr-only{display:none !important}
+  .wrap{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr); gap:16px; padding:16px 20px; align-items:start}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px}
+
+  /* --- видео --- */
+  .stage{position:relative; background:#000; border-radius:12px; overflow:hidden; aspect-ratio:var(--ar,4/3)}
+  .stage video{position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none}
+  .stage canvas{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .stage.mirror canvas{transform:scaleX(-1)}
+  /* цветная рамка состояния: жду / записываю / распознал / не понял */
+  .stage::after{content:""; position:absolute; inset:0; border:5px solid transparent; border-radius:inherit; pointer-events:none; z-index:4; transition:border-color .15s}
+  .stage[data-st=idle]::after{border-color:rgba(255,255,255,.16)}
+  .stage[data-st=cap]::after{border-color:var(--warn)}
+  .stage[data-st=ok]::after{border-color:var(--accent2)}
+  .stage[data-st=no]::after{border-color:var(--danger)}
+  .badge{position:absolute; left:12px; top:12px; z-index:5; max-width:calc(100% - 24px); background:rgba(0,0,0,.6); padding:8px 12px; border-radius:10px; font-size:13px; color:var(--muted); backdrop-filter:blur(4px)}
+  .badge.bad{color:var(--danger)}
+  .recdot{position:absolute; right:12px; top:12px; z-index:6; display:none; align-items:center; gap:8px; background:rgba(0,0,0,.6); padding:8px 12px; border-radius:10px; font-size:13px; backdrop-filter:blur(4px)}
+  .recdot .d{width:11px;height:11px;border-radius:50%;background:var(--rec); animation:pulse 1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,84,112,.55)}70%{box-shadow:0 0 0 10px rgba(255,84,112,0)}100%{box-shadow:0 0 0 0 rgba(255,84,112,0)}}
+  .pred{position:absolute; left:12px; bottom:12px; right:12px; z-index:5; background:rgba(0,0,0,.62); padding:12px 14px; border-radius:12px; backdrop-filter:blur(4px); display:flex; align-items:baseline; gap:10px; min-height:54px}
+  .pred b{font-size:28px; line-height:1}
+  .pred .conf{color:var(--muted); font-size:13px}
+  .pred .idle{color:var(--muted); font-size:14px}
+  .pred.empty{display:none}
+  .pred{right:auto; max-width:calc(100% - 82px)}
+  body.cam-on #startBtn, body.cam-wait #startBtn, body:not(.cam-on) #stopBtn{display:none}
+  #startBtn{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; font-size:17px; padding:14px 22px; white-space:nowrap}
+  .flip{position:absolute; right:12px; bottom:12px; z-index:6; width:48px; height:48px; min-height:0; padding:0; border-radius:50%; background:rgba(0,0,0,.6); font-size:20px}
+  .badge.fade{animation:bfade .5s 1.8s forwards} @keyframes bfade{to{opacity:0; visibility:hidden}}
+  /* три лучших варианта */
+  .cands{position:absolute; right:12px; top:12px; z-index:5; display:none; flex-direction:column; gap:7px; min-width:180px; max-width:60%; background:rgba(0,0,0,.66); padding:10px 12px; border-radius:12px; backdrop-filter:blur(4px); font-size:13.5px}
+  .cands.show{display:flex}
+  .cand{display:grid; grid-template-columns:1fr auto; gap:3px 10px}
+  .cand span:last-of-type{color:var(--muted); font-variant-numeric:tabular-nums}
+  .cand .b{grid-column:1/3; height:4px; border-radius:4px; background:#2c3350; overflow:hidden}
+  .cand .b i{display:block; height:100%; background:var(--accent)}
+  .cand.win .b i{background:var(--accent2)} .cand.win span:first-child{font-weight:650}
+  .countdown{position:absolute; inset:0; z-index:7; display:none; align-items:center; justify-content:center; flex-direction:column; gap:8px; background:rgba(0,0,0,.45); backdrop-filter:blur(2px)}
+  .countdown .num{font-size:120px; font-weight:800; color:#fff; text-shadow:0 0 36px rgba(108,140,255,.9); line-height:1}
+  .countdown .lbl{font-size:15px; color:var(--text); background:rgba(0,0,0,.55); padding:6px 14px; border-radius:20px}
+  /* шкала движения с отметками порогов */
+  .meter{position:relative; height:8px; background:#10131f; border-radius:6px; margin-top:10px; overflow:hidden}
+  .meter .fill{height:100%; width:0; background:var(--accent); transition:width .08s linear}
+  .meter i{position:absolute; top:0; bottom:0; width:2px; background:var(--warn); opacity:.9}
+
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .row + .row{margin-top:10px}
+  .stagecard > .row{margin-top:12px}
+  button{background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:9px 13px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer; transition:border-color .15s, background .15s}
+  a.btn{display:inline-flex; align-items:center; justify-content:center; background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:9px 13px; border-radius:10px; font-size:14px; text-decoration:none; white-space:nowrap}
+  a.btn.primary{background:var(--accent); border-color:var(--accent); color:#0a0f22; font-weight:650}
+  a.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  button:hover, a.btn:hover{border-color:var(--accent)}
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#0a0f22; font-weight:650}
+  button.good{background:var(--accent2); border-color:var(--accent2); color:#06231a; font-weight:650}
+  button.rec{background:var(--rec); border-color:var(--rec); color:#2a0712; font-weight:650}
+  button.ghost{background:transparent}
+  button.danger{border-color:var(--danger); color:var(--danger)}
+  button:disabled{opacity:.4; cursor:not-allowed}
+  input[type=text], input[type=email], input[type=password], select{background:#10131f; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 11px; font:inherit; font-size:14px}
+  input[type=text], input[type=email], input[type=password]{min-width:140px; flex:1}
+  input[type=range]{accent-color:var(--accent); flex:1; min-width:120px}
+  h3{margin:2px 0 10px; font-size:13px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px}
+  .hint{color:var(--muted); font-size:13px; line-height:1.55}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .chip{background:var(--panel2); border:1px solid var(--line); border-radius:20px; padding:6px 10px; font-size:13px; display:inline-flex; align-items:center; gap:8px; color:var(--text)}
+  button.chip{cursor:pointer}
+  .chip b{color:var(--accent2)} .chip .t{font-size:11px; color:var(--muted)}
+  .chip .x{background:none; border:0; padding:0 2px; color:var(--danger); font-weight:700; opacity:.75; min-height:0} .chip .x:hover{opacity:1}
+  .sentence{min-height:2.7em; max-height:30vh; overflow:auto; background:#10131f; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; font-size:clamp(24px,4.4vw,40px); font-weight:650; line-height:1.2; word-break:break-word}
+  .sentence:empty::before{content:"Покажи жест — здесь появится текст"; color:var(--muted); font-size:15px; font-weight:400}
+  .acts{margin-top:10px; flex-wrap:nowrap} .acts button{flex:1 1 0; min-width:0; min-height:52px; padding:9px 6px; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .acts #spaceBtn{flex:0 0 56px}
+  .empty{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding:12px 14px; border:1px solid var(--warn); border-radius:12px; font-size:15px}
+  .avbox{position:relative; background:#10131f; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:1/1}
+  .avbox canvas{width:100%; height:100%; display:block; object-fit:contain}
+  .chips.scroll{flex-wrap:nowrap; overflow-x:auto; margin-top:0; padding-bottom:4px; scrollbar-width:thin} .chips.scroll .chip{white-space:nowrap; flex:none}
+  .panel h3:not(:first-child){margin-top:22px}
+  .muted{color:var(--muted)} .mode{display:none} .mode.active{display:block}
+  .pill{font-size:11px; padding:2px 8px; border-radius:20px; background:var(--panel2); border:1px solid var(--line); color:var(--muted)}
+  .countbig{font-size:13px; color:var(--accent2); font-weight:650}
+  .slider{display:flex; align-items:center; gap:10px; margin-top:10px} .slider label{font-size:13px; color:var(--muted); min-width:170px}
+  .slider .val{font-size:12px; color:var(--muted); min-width:52px; text-align:right; font-variant-numeric:tabular-nums}
+  .check{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px} .check input{width:18px; height:18px; accent-color:var(--accent)}
+  details.settings{margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#141829}
+  details.settings summary{cursor:pointer; font-size:14px; font-weight:600}
+  .barwrap{height:6px; background:#10131f; border-radius:6px; overflow:hidden; margin-top:8px}
+  .bar{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .15s}
+
+  /* --- уведомления --- */
+  .toast{position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); z-index:90; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(92vw,580px); padding:12px 16px; border-radius:12px; background:#0b0e1a; border:1px solid var(--line); font-size:15px; line-height:1.4; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto}
+  .toast.ok{border-color:var(--accent2)} .toast.warn{border-color:var(--warn)} .toast.bad{border-color:var(--danger)}
+  .toast button{padding:5px 10px; min-height:0; white-space:nowrap}
+  [data-page=tr] .toast{bottom:auto; top:58px}
+
+  /* --- окно записей слова --- */
+  .modal{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; background:rgba(5,7,15,.7); padding:14px}
+  .modal.show{display:flex}
+  .mcard{width:min(760px,100%); max-height:92vh; overflow:auto}
+  .tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; margin:12px 0}
+  .tile{background:#10131f; border:1px solid var(--line); border-radius:12px; padding:6px}
+  .tile canvas{width:100%; aspect-ratio:1; display:block}
+  .tile .row{justify-content:space-between; flex-wrap:nowrap} .tile .t{font-size:11px; color:var(--muted)}
+  .tile .x{padding:2px 8px; min-height:0; color:var(--danger); border-color:transparent; background:none}
+
+  /* --- телефон: видео закреплено сверху, кнопки крупнее --- */
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr; padding:10px; gap:10px}
+    .stagecard{position:sticky; top:0; z-index:20; padding:8px; border-radius:0 0 14px 14px; margin:-10px -10px 0; border-top:0}
+    .stage{aspect-ratio:auto; height:34vh}
+    .stage canvas{object-fit:contain}
+    button, a.btn{min-height:44px; padding:10px 14px; font-size:15px}
+    input[type=text], input[type=email], input[type=password], select{min-height:44px; font-size:16px}
+    header{padding:8px 10px} header h1{font-size:17px}
+    .stagecard > .row{margin-top:8px}
+    .slider{flex-wrap:wrap} .slider label{min-width:0; flex:1 0 100%}
+    .countdown .num{font-size:84px}
+    .acts button{font-size:15px}
+    .pred b{font-size:22px} .pred{min-height:44px; padding:8px 12px}
+  }
+  /* --- база: пока камера выключена, её окно не занимает место — кнопка «Записать» включает камеру сама --- */
+  body[data-page=base]:not(.cam-on):not(.cam-wait) .stagecard{display:none}
+  body[data-page=base]:not(.cam-on):not(.cam-wait) .wrap{grid-template-columns:minmax(0,760px); justify-content:center}
+  /* --- переводчик: один экран без прокрутки — камера (или показ жеста) и текст --- */
+  body[data-page=tr]{height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden}
+  body[data-page=tr] .wrap{flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:10px; width:100%; max-width:1000px; margin:0 auto}
+  body[data-page=tr] .stagecard{flex:1; min-height:0; display:flex; flex-direction:column; position:static; margin:0; padding:0; border:0; background:none}
+  body[data-page=tr] .stage{flex:1; min-height:0; aspect-ratio:auto; height:auto}
+  body[data-page=tr] .stage canvas{object-fit:contain}
+  body[data-page=tr] .panel{flex:none; padding:10px}
+  body[data-page=tr] #swapBtn{font-size:20px; line-height:1; padding:8px 16px}
+  body[data-page=tr][data-mode=avatar] .stagecard{display:none}
+  body[data-page=tr][data-mode=avatar] .panel{flex:1; min-height:0; display:flex; flex-direction:column}
+  body[data-page=tr] #modeAvatar.active{display:flex; flex-direction:column; gap:10px; flex:1; min-height:0}
+  body[data-page=tr] .avbox{flex:1; min-height:0; aspect-ratio:auto}
+  body[data-page=tr] #avatarPlayBtn{font-size:18px; padding:9px 20px}
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body data-page="base" data-mode="teach">
+<header>
+  <h1 id="pgTitle">🤟 База жестов</h1>
+  <button class="primary tr-only" id="swapBtn" type="button" aria-label="Сменить направление перевода" title="Сменить направление перевода">⇄</button>
+  <a class="btn tr-only" id="toBase" href="./">📚 База</a>
+  <a class="btn primary base-only" id="toTr" href="./">← Переводчик</a>
+</header>
+
+<div class="wrap">
+  <div class="card stagecard">
+    <div class="stage mirror" id="stage" data-st="off">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div class="badge" id="status">Камера выключена</div>
+      <div class="cands" id="cands" aria-live="off"></div>
+      <div class="recdot" id="recDot"><span class="d"></span><span id="recText">запись</span></div>
+      <div class="countdown" id="countdown"><span class="num" id="cdNum">3</span><span class="lbl" id="cdLbl">приготовься…</span></div>
+      <div class="pred" id="predBox"><span class="idle" id="predIdle"></span><b id="predLabel" style="display:none"></b><span class="conf" id="predConf"></span></div>
+      <button class="primary" id="startBtn" type="button">▶ Включить камеру</button>
+      <button class="flip" id="flipBtn" type="button" style="display:none" aria-label="Другая камера" title="Другая камера">🔄</button>
+    </div>
+    <div class="meter base-only" title="Шкала движения руки. Отметки — пороги «покой» и «начало жеста»"><div class="fill" id="mFill"></div><i id="mStill" style="left:-10px"></i><i id="mStart" style="left:-10px"></i></div>
+    <div class="row base-only"><button id="stopBtn" class="ghost" type="button" disabled>■ Выключить камеру</button></div>
+  </div>
+
+  <div class="card panel">
+    <!-- ПЕРЕВОДЧИК: жест → текст -->
+    <div id="modeRec" class="mode">
+      <div class="sentence" id="sentence" aria-live="polite"></div>
+      <div class="empty" id="emptyHint" style="display:none"><span>В словаре пока нет жестов — переводить нечего.</span><a class="btn primary" href="./">＋ Добавить жесты</a></div>
+      <div class="row acts">
+        <button id="speakBtn" type="button">🔊 Озвучить</button>
+        <button id="backBtn" type="button">⌫ Слово</button>
+        <button id="spaceBtn" type="button" style="display:none" title="Пробел: закончить слово из букв" aria-label="Пробел: закончить слово из букв">␣</button>
+        <button id="newBtn" type="button">✕ Стереть</button>
+      </div>
+    </div>
+
+    <!-- ПЕРЕВОДЧИК: текст → жест -->
+    <div id="modeAvatar" class="mode">
+      <div class="avbox">
+        <canvas id="avatarCanvas" width="760" height="760"></canvas>
+        <div class="badge" id="avatarTitle">—</div>
+        <div class="badge" id="avatarEmpty" style="top:auto;bottom:12px;display:none">в словаре нет такого жеста</div>
+      </div>
+      <div class="chips scroll" id="avatarWords"></div>
+      <div class="row">
+        <input type="text" id="avatarInput" placeholder="введите слово или фразу" aria-label="Слово или фраза" enterkeyhint="go" />
+        <button class="primary" id="avatarPlayBtn" type="button" aria-label="Показать жест" title="Показать жест">▶</button>
+      </div>
+      <div class="hint" id="avatarPlan"></div>
+    </div>
+
+    <!-- БАЗА ЖЕСТОВ -->
+    <div id="modeTeach" class="mode">
+      <h3>Новое слово</h3>
+      <div class="row">
+        <input type="text" id="labelInput" placeholder="слово, например: привет" maxlength="60" aria-label="Слово для записи" enterkeyhint="go" />
+        <button class="rec" id="recGestureBtn" type="button" disabled>● Записать</button>
+      </div>
+      <div class="row">
+        <label class="hint" for="seriesSel">повторов:</label>
+        <select id="seriesSel" data-key="series"><option value="1">1</option><option value="5">5</option><option value="10">10</option></select>
+        <button class="ghost" id="capturePoseBtn" type="button" disabled title="Неподвижный знак: буква дактиля">＋ Буква (поза)</button>
+        <span class="countbig" id="capCount"></span>
+      </div>
+      <div class="barwrap"><div class="bar" id="capBar"></div></div>
+      <div class="hint" style="margin-top:8px">После отсчёта покажи жест один раз. Чтобы слово узнавалось надёжно, нужно 8–15 записей.</div>
+      <details class="settings" id="ideas">
+        <summary>💡 Какие слова записать</summary>
+        <div class="row" style="margin-top:10px"><select id="catSelect" aria-label="Тема"></select></div>
+        <div class="chips" id="starters"></div>
+      </details>
+
+      <h3>Словарь</h3>
+      <div id="chips"><span class="muted" style="font-size:13px">пока пусто</span></div>
+      <div class="hint" id="storeInfo" style="margin-top:10px"></div>
+
+      <h3 id="syncBox">☁ Аккаунт</h3>
+      <div id="syncOut">
+        <div class="hint">Один аккаунт на компьютере и на телефоне — словарь общий. Записи видны только тебе.</div>
+        <form id="syncForm" class="row" style="margin-top:10px">
+          <input type="email" id="syncEmail" placeholder="почта" autocomplete="username" aria-label="Почта" />
+          <input type="password" id="syncPass" placeholder="пароль, от 6 символов" autocomplete="current-password" aria-label="Пароль" />
+          <button class="primary" type="submit" id="syncLogin">Войти</button>
+          <button type="button" id="syncSignup">Создать аккаунт</button>
+          <button type="button" id="syncForgot" class="ghost">Забыли пароль?</button>
+        </form>
+      </div>
+      <div id="syncIn" style="display:none">
+        <div class="row"><span style="font-size:14px"><b id="syncWho"></b></span><button type="button" id="syncNow" class="ghost" title="Синхронизировать сейчас" aria-label="Синхронизировать сейчас">⟳</button><button type="button" id="syncPassBtn" class="ghost">Сменить пароль</button><button type="button" id="syncOutBtn" class="ghost">Выйти</button></div>
+        <div id="syncNewBox" style="display:none">
+          <form id="syncNewForm" class="row" style="margin-top:10px">
+            <input type="password" id="syncNewPass" placeholder="новый пароль, от 6 символов" autocomplete="new-password" aria-label="Новый пароль" />
+            <button class="primary" type="submit" id="syncNewSave">Сохранить пароль</button>
+            <button type="button" id="syncNewCancel" class="ghost">Отмена</button>
+          </form>
+          <div class="hint" id="syncNewHint" style="margin-top:6px" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="hint" id="syncStatus" style="margin-top:8px" aria-live="polite"></div>
+
+      <details class="settings" id="more" style="margin-top:22px">
+        <summary>⚙ Ещё: настройки, файл словаря, справка</summary>
+        <h3 style="margin-top:14px">Распознавание</h3>
+        <div class="slider"><label for="s_conf">Порог уверенности</label><input type="range" id="s_conf" data-key="conf" min="40" max="90"><span class="val"></span></div>
+        <div class="slider"><label for="s_strict">Строгость к незнакомым движениям</label><input type="range" id="s_strict" data-key="strict" min="60" max="160" step="5"><span class="val"></span></div>
+        <div class="slider"><label for="s_pause">Пауза между жестами</label><input type="range" id="s_pause" data-key="pause" min="200" max="800" step="10"><span class="val"></span></div>
+        <div class="slider"><label for="s_sens">Чувствительность к движению</label><input type="range" id="s_sens" data-key="sens" min="50" max="200" step="5"><span class="val"></span></div>
+        <div class="slider"><label for="s_hold">Удержание позы (буквы)</label><input type="range" id="s_hold" data-key="hold" min="300" max="1200" step="50"><span class="val"></span></div>
+        <div class="slider"><label for="avSpeed">Скорость показа жеста</label><input type="range" id="avSpeed" data-key="avSpeed" min="30" max="200" step="10"><span class="val"></span></div>
+        <label class="check"><input type="checkbox" data-key="poses"> Распознавать неподвижные позы (буквы дактиля)</label>
+        <label class="check"><input type="checkbox" data-key="autoSpeak"> Произносить каждое распознанное слово</label>
+        <label class="check"><input type="checkbox" data-key="beeps"> Звуковые сигналы при записи</label>
+        <label class="check"><input type="checkbox" data-key="lite"> Лёгкая модель рук (быстрее на телефоне, чуть менее точно)</label>
+        <label class="check"><input type="checkbox" data-key="lefty"> Показываю жесты левой рукой (левша). Включи до записи своих жестов</label>
+        <div class="row" style="margin-top:12px"><button id="resetBtn" class="ghost" type="button">Сбросить настройки</button></div>
+
+        <details class="settings" id="vmBox" style="display:none">
+          <summary>🎞 Видеомодель Slovo: 1000 слов без своих записей</summary>
+          <div class="hint" style="margin-top:8px">Готовая нейросеть авторов набора Slovo. Смотрит на всё видео, раз в ~2 секунды выдаёт одно слово. В кадре должны быть лицо, плечи и руки. Тяжёлая: нужна видеокарта, на слабом компьютере будет запаздывать. Свой словарь продолжает работать и имеет приоритет.</div>
+          <label class="check"><input type="checkbox" data-key="video"> Включить видеомодель</label>
+          <div class="slider"><label for="s_vconf">Принимать слово от</label><input type="range" id="s_vconf" data-key="vconf" min="15" max="90" step="5"><span class="val"></span></div>
+          <div class="hint" id="vmStatus" style="margin-top:8px" aria-live="polite"></div>
+        </details>
+        <details class="settings" id="baseBox" style="display:none">
+          <summary id="baseSum">Базовый словарь</summary>
+          <div class="hint" style="margin-top:8px">Готовые жесты из открытого набора Slovo — их не нужно записывать самому. Свои записи тех же слов добавляются поверх и повышают точность. Нажми на слово, чтобы посмотреть, как его показывают.</div>
+          <label class="check"><input type="checkbox" data-key="useBase"> Использовать базовый словарь</label>
+          <div class="chips" id="baseWords"></div>
+        </details>
+
+        <h3>Файл словаря</h3>
+        <div class="row">
+          <button id="exportBtn" class="ghost" type="button">⬇ Экспорт (.json)</button>
+          <button id="importBtn" class="ghost" type="button">⬆ Импорт</button>
+          <button id="clearBtn" class="danger ghost" type="button">Очистить всё</button>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+        </div>
+
+        <h3>Как это работает</h3>
+        <div class="hint">MediaPipe Hands находит 21 точку на каждой руке (до двух рук). Жест — это движение между двумя паузами: форма кисти, скорость и путь руки сравниваются с твоими записями. Движение, не похожее ни на одну запись, отбрасывается. Всё считается на устройстве, видео никуда не отправляется.<br>
+        Границы: распознаются отдельные выученные жесты с паузами между ними. Место жеста относительно лица и тела, мимику, слитную беглую речь и грамматику РЖЯ приложение пока не учитывает.<span id="baseCredit" style="display:none"><br>
+        Базовый словарь собран из открытого набора Slovo (SberDevices, github.com/ai-forever/slovo) и распространяется на условиях его лицензии: с указанием авторства и с сохранением условий.</span><span id="vmCredit" style="display:none"><br>
+        Видеомодель — MViTv2 из открытого набора Slovo (SberDevices, github.com/ai-forever/slovo), используется на условиях его лицензии.</span></div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card mcard">
+    <div class="row"><h3 id="mTitle" style="margin:0">Записи слова</h3><button id="mClose" class="ghost" type="button" style="margin-left:auto">✕ Закрыть</button></div>
+    <div class="hint" style="margin-top:8px">Каждая плитка — одна запись. Удали те, где жест показан неверно или рука была видна плохо.</div>
+    <div class="tiles" id="mTiles"></div>
+    <div class="row"><button class="rec" id="mMore" type="button">● Записать ещё</button><button class="danger ghost" id="mDelAll" type="button">Удалить слово целиком</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" style="display:none"></button></div>
+
+<script>
+/* ===== Ядро RSL-переводчика: чистая логика без DOM =====
+   признаки кадра, метрика движения, сегментация, DTW + k-NN, отсев чужих движений,
+   обрезка обучающих записей, перенос старого формата, разбор фраз. */
+const RSL=(function(){
+  "use strict";
+  const T=16, PTS=21, HDIM=PTS*3, DIM=2*HDIM, TDIM=3;
+  const DTW_BAND=3, W_VEL=4, W_TRAJ=8;
+  const LAG_MS=110, APPEAR=2.0;          // движение меряем на базе ~110 мс: шум камеры не мешает
+  const BASE_START=1.0, BASE_STILL=0.5;  // пороги в «размерах кисти в секунду»
+  const REARM=0.9;                         // насколько должна измениться форма кисти, чтобы принять новую позу
+  const PRE=4;                           // кадров «до старта», которые попадают в жест
+
+  // ---------- признаки одного кадра ----------
+  // Координаты приводятся к единицам высоты кадра (x*aspect) — словарь одинаково работает
+  // на компьютере (4:3) и на телефоне (вертикальный кадр).
+  function frameFeatures(multiLm, multiHd, aspect){
+    aspect=aspect||4/3;
+    const slots=[null,null]; // 0=Left, 1=Right
+    if(multiLm){
+      for(let i=0;i<multiLm.length&&i<2;i++){
+        const lab=(multiHd&&multiHd[i]&&multiHd[i].label)||(i===0?"Left":"Right");
+        const idx=lab==="Left"?0:1;
+        if(!slots[idx]) slots[idx]=multiLm[i]; else if(!slots[idx^1]) slots[idx^1]=multiLm[i];
+      }
+    }
+    const vec=new Float32Array(DIM), raw=[null,null], hs=[0,0];
+    let ax=0,ay=0,az=0,n=0,scale=0;
+    for(let h=0;h<2;h++){ const lm=slots[h]; if(!lm) continue;
+      ax+=lm[0].x*aspect; ay+=lm[0].y; az+=(lm[0].z||0)*aspect; n++;
+      hs[h]=Math.max(1e-6,Math.hypot((lm[9].x-lm[0].x)*aspect, lm[9].y-lm[0].y, ((lm[9].z||0)-(lm[0].z||0))*aspect)); scale+=hs[h];
+    }
+    if(!n) return {vec,present:false,ax:0,ay:0,scale:1,raw,hs,lm:slots,aspect};
+    ax/=n; ay/=n; az/=n; scale=Math.max(scale/n,1e-6);
+    for(let h=0;h<2;h++){
+      const lm=slots[h]; if(!lm) continue;
+      const r=new Float32Array(PTS*2), b=h*HDIM;
+      for(let p=0;p<PTS;p++){
+        const X=lm[p].x*aspect, Y=lm[p].y, Z=(lm[p].z||0)*aspect;
+        vec[b+p*3]=(X-ax)/scale; vec[b+p*3+1]=(Y-ay)/scale; vec[b+p*3+2]=(Z-az)/scale;
+        r[p*2]=X; r[p*2+1]=Y;
+      }
+      raw[h]=r;
+    }
+    return {vec,present:true,ax,ay,scale,raw,hs,lm:slots,aspect};
+  }
+
+  // ---------- движение: сдвиг самых подвижных точек кисти, в размерах кисти в секунду ----------
+  function MotionMeter(){ this.buf=[]; this.tmp=new Float64Array(PTS); }
+  MotionMeter.prototype.reset=function(){ this.buf.length=0; };
+  MotionMeter.prototype.push=function(fr,t){
+    const buf=this.buf; let ref=null;
+    for(let i=buf.length-1;i>=0;i--){ if(t-buf[i].t>=LAG_MS){ ref=buf[i]; break; } }
+    if(!ref&&buf.length&&t-buf[0].t>=40) ref=buf[0];
+    buf.push({t,raw:fr.raw,present:fr.present});
+    while(buf.length&&t-buf[0].t>400) buf.shift();
+    if(!fr.present) return 0;
+    if(!ref) return null;                 // истории ещё нет
+    let best=-1;
+    for(let h=0;h<2;h++){
+      const a=fr.raw[h], b=ref.raw[h]; if(!a||!b) continue;
+      const d=this.tmp; for(let p=0;p<PTS;p++) d[p]=Math.hypot(a[p*2]-b[p*2], a[p*2+1]-b[p*2+1]);
+      d.sort(); const v=(d[PTS-1]+d[PTS-2]+d[PTS-3]+d[PTS-4]+d[PTS-5])/5/fr.hs[h];  // 5 самых подвижных точек, в размерах этой кисти
+      if(v>best) best=v;
+    }
+    if(best<0) return APPEAR;             // рука только что появилась
+    return best/((t-ref.t)/1000);
+  };
+
+  // уровень шума неподвижной руки (20-й перцентиль за последние секунды)
+  function NoiseFloor(){ this.v=[]; this.n=0; this.val=0; }
+  NoiseFloor.prototype.push=function(m){
+    if(m===null) return this.val;
+    this.v.push(m); if(this.v.length>120) this.v.shift();
+    if(++this.n%10===0&&this.v.length>=30){ const s=Float64Array.from(this.v).sort(); this.val=s[Math.floor(s.length*0.2)]; }
+    return this.val;
+  };
+  function thresholds(sens,floor){
+    const k=1/(sens||1);
+    const still=Math.max(BASE_STILL*k, Math.min(1.6*(floor||0)+0.05, 1.0));
+    return {still, start:Math.max(BASE_START*k, still*1.8)};
+  }
+
+  // ---------- сегментация: жест = движение между паузами; неподвижная поза = «удержание» ----------
+  function Segmenter(){ this.reset(); }
+  Segmenter.prototype.reset=function(){
+    this.state="idle"; this.frames=[]; this.pre=[]; this.stillMs=0; this.holdMs=0; this.holdArmed=true;
+    this.absentMs=0; this.gapMs=0; this.segMs=0; this.trail=0; this.path=0; this.appear=false; this.breakSent=true; this.holdVec=null;
+  };
+  // cfg: {pauseMs, holdMs, gapMs, maxMs, breakMs}
+  Segmenter.prototype.step=function(fr,motion,dt,th,cfg){
+    const ev=[], present=fr.present;
+    if(present){ this.absentMs=0; this.breakSent=false; } else this.absentMs+=dt;
+    if(this.state==="idle"){
+      if(present){
+        this.pre.push(fr); if(this.pre.length>PRE) this.pre.shift();
+        if(motion!==null&&motion>th.start){
+          this.state="cap"; this.appear=this.pre.length<=2; this.frames=this.pre.slice(); this.pre=[];
+          this.stillMs=0; this.gapMs=0; this.segMs=0; this.trail=0; this.path=0; this.holdMs=0; this.holdArmed=true;
+          ev.push({type:"start"});
+        } else if(motion!==null&&motion<th.still){
+          this.holdMs+=dt;
+          if(this.holdArmed&&this.holdMs>=cfg.holdMs){ this.holdArmed=false; this.holdVec=meanVec(this.pre); ev.push({type:"hold",frames:this.pre.slice()}); }
+        }
+        // кисть сменила форму (следующая буква) — снова ждём удержания
+        if(!this.holdArmed&&this.holdVec&&frameDist(fr.vec,this.holdVec)>REARM*REARM){ this.holdArmed=true; this.holdMs=0; }
+      } else {
+        this.pre=[]; this.holdMs=0; this.holdArmed=true;
+        if(this.absentMs>=cfg.breakMs&&!this.breakSent){ this.breakSent=true; ev.push({type:"break"}); }
+      }
+    } else {
+      this.segMs+=dt;
+      if(present){
+        this.gapMs=0; this.frames.push(fr); this.path+=(motion||0)*dt/1000;
+        if(motion!==null&&motion<th.still){ this.stillMs+=dt; this.trail++; } else { this.stillMs=0; this.trail=0; }
+      } else this.gapMs+=dt;                        // короткий пропуск руки жест не обрывает
+      let end=null;
+      if(this.stillMs>=cfg.pauseMs) end="pause"; else if(this.gapMs>=cfg.gapMs) end="gone"; else if(this.segMs>=cfg.maxMs) end="max";
+      if(end) ev.push(this._finish(end));
+    }
+    return ev;
+  };
+  Segmenter.prototype._finish=function(reason){
+    let out=this.frames;
+    if(reason==="pause"&&this.trail>2) out=out.slice(0,out.length-(this.trail-2)); // хвост паузы в жест не входит
+    const e={type:"segment",frames:out,reason,appear:this.appear,path:this.path};
+    this.state="idle"; this.pre=this.frames.slice(-PRE); this.frames=[];
+    this.holdMs=reason==="pause"?this.stillMs:0; this.stillMs=0;
+    return e;
+  };
+  Segmenter.prototype.flush=function(){ return this.state==="cap"?this._finish("cut"):null; };
+
+  // ---------- последовательность: T кадров формы кисти + траектория запястья ----------
+  function buildSeq(frames){
+    const L=frames.length; if(!L) return null;
+    let mx=0,my=0,ms=0; for(const f of frames){ mx+=f.ax; my+=f.ay; ms+=f.scale; }
+    mx/=L; my/=L; ms=Math.max(ms/L,1e-6);
+    const seq=new Float32Array(T*DIM), traj=new Float32Array(T*TDIM);
+    for(let i=0;i<T;i++){
+      // линейная интерполяция между соседними кадрами: результат не зависит от частоты кадров камеры
+      const pos=L===1?0:i*(L-1)/(T-1), i0=Math.floor(pos), i1=Math.min(L-1,i0+1); let w=pos-i0;
+      const a=frames[i0], b=frames[i1];
+      if(!!a.raw[0]!==!!b.raw[0]||!!a.raw[1]!==!!b.raw[1]) w=w<0.5?0:1;   // набор рук сменился — не смешиваем
+      const o=i*DIM; for(let j=0;j<DIM;j++) seq[o+j]=a.vec[j]+(b.vec[j]-a.vec[j])*w;
+      const ax=a.ax+(b.ax-a.ax)*w, ay=a.ay+(b.ay-a.ay)*w, sc=a.scale+(b.scale-a.scale)*w;
+      traj[i*3]=(ax-mx)/ms; traj[i*3+1]=(ay-my)/ms; traj[i*3+2]=1.5*Math.log(Math.max(sc,1e-6)/ms);
+    }
+    return {seq,traj};
+  }
+  function poseSeq(vec){ const seq=new Float32Array(T*DIM); for(let i=0;i<T;i++) seq.set(vec,i*DIM); return {seq,traj:new Float32Array(T*TDIM)}; }
+  // усреднение нескольких кадров неподвижной позы (берём кадры с тем же набором рук, что у последнего)
+  function meanVec(frames){
+    if(!frames.length) return null;
+    const last=frames[frames.length-1], p0=!!last.raw[0], p1=!!last.raw[1];
+    const out=new Float32Array(DIM); let n=0;
+    for(const f of frames){ if(!!f.raw[0]!==p0||!!f.raw[1]!==p1) continue; for(let j=0;j<DIM;j++) out[j]+=f.vec[j]; n++; }
+    for(let j=0;j<DIM;j++) out[j]/=n;
+    return out;
+  }
+
+  // ---------- вторая рука, которая в жесте не участвует ----------
+  // Свободная рука часто попадает в кадр (висит вдоль тела, лежит на столе). Если она почти не двигалась и находится
+  // далеко от работающей руки — убираем её, иначе одноручный жест превращается в «двуручный» и не узнаётся.
+  const one=(f,k)=>frameFeatures([f.lm[k]],[{label:k===0?"Left":"Right"}],f.aspect);
+  // по каждой руке: сколько кадров видна, пройденный путь, «размах» (на сколько сместилось запястье и изменилась форма кисти)
+  function handStats(frames){
+    const st=[0,1].map(()=>({n:0,path:0,act:0,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,hs:0,first:null,sh:0})), prev=[null,null]; let both=0,dist=0;
+    for(const f of frames){
+      for(let h=0;h<2;h++){
+        const r=f.raw[h], o=st[h]; if(!r){ prev[h]=null; continue; }
+        o.n++; o.hs+=f.hs[h]; o.x0=Math.min(o.x0,r[0]); o.x1=Math.max(o.x1,r[0]); o.y0=Math.min(o.y0,r[1]); o.y1=Math.max(o.y1,r[1]);
+        if(prev[h]){ let s=0; for(let p=0;p<PTS;p++) s+=Math.hypot(r[p*2]-prev[h][p*2],r[p*2+1]-prev[h][p*2+1]); o.path+=s/PTS/f.hs[h]; }
+        const rel=new Float32Array(PTS*2); for(let p=0;p<PTS;p++){ rel[p*2]=(r[p*2]-r[0])/f.hs[h]; rel[p*2+1]=(r[p*2+1]-r[1])/f.hs[h]; }
+        if(!o.first) o.first=rel; else{ let s=0; for(let p=0;p<PTS;p++) s+=Math.hypot(rel[p*2]-o.first[p*2],rel[p*2+1]-o.first[p*2+1]); o.sh=Math.max(o.sh,s/PTS); }
+        prev[h]=r;
+      }
+      if(f.raw[0]&&f.raw[1]){ both++; dist+=Math.hypot(f.raw[0][0]-f.raw[1][0],f.raw[0][1]-f.raw[1][1])/((f.hs[0]+f.hs[1])/2); }
+    }
+    for(const o of st) if(o.n) o.act=Math.hypot(o.x1-o.x0,o.y1-o.y0)/(o.hs/o.n)+o.sh;   // дрожание руки сюда почти не попадает, в отличие от пути
+    return {st,both,dist:both?dist/both:0};
+  }
+  // MediaPipe иногда на кадр-другой путает «левую» и «правую» руку. Внутри одного жеста ведём каждую руку по близости
+  // запястий и даём ей одну метку — ту, что была у неё в большинстве кадров.
+  function stabilize(frames){
+    const tracks=[], asg=[];
+    frames.forEach((f,fi)=>{
+      const row=[null,null], cand=[], used=new Set();
+      for(let h=0;h<2;h++){ if(!f.raw[h]) continue; for(const t of tracks) if(fi-t.last<=6) cand.push([Math.hypot(f.raw[h][0]-t.x,f.raw[h][1]-t.y)/f.hs[h],h,t]); }
+      cand.sort((a,b)=>a[0]-b[0]);
+      for(const [d,h,t] of cand){ if(row[h]||used.has(t)||d>4) continue; row[h]=t; used.add(t); }
+      for(let h=0;h<2;h++){ if(!f.raw[h]) continue; let t=row[h]; if(!t){ t={v:[0,0]}; tracks.push(t); row[h]=t; } t.x=f.raw[h][0]; t.y=f.raw[h][1]; t.last=fi; t.v[h]++; }
+      asg.push(row);
+    });
+    for(const t of tracks) t.slot=t.v[0]>=t.v[1]?0:1;
+    for(const row of asg) if(row[0]&&row[1]&&row[0].slot===row[1].slot){ const w=Math.abs(row[0].v[0]-row[0].v[1])>=Math.abs(row[1].v[0]-row[1].v[1])?row[1]:row[0]; w.slot=1-w.slot; }
+    const bad=row=>(row[0]&&row[0].slot!==0)||(row[1]&&row[1].slot!==1);
+    if(!asg.some(bad)) return frames;
+    return frames.map((f,i)=>{
+      const row=asg[i]; if(!bad(row)) return f;
+      const lms=[],hds=[]; for(let h=0;h<2;h++) if(row[h]){ lms.push(f.lm[h]); hds.push({label:row[h].slot===0?"Left":"Right"}); }
+      return frameFeatures(lms,hds,f.aspect);
+    });
+  }
+  const FAR=3.0;   // «далеко» — больше трёх размеров кисти между запястьями
+  function dropIdle(frames){
+    frames=stabilize(frames);
+    const {st,both,dist}=handStats(frames); if(!st[0].n||!st[1].n) return frames;
+    let keep=-1;
+    for(let j=0;j<2&&keep<0;j++){
+      const k=1-j;
+      const rare=st[j].n<0.15*frames.length&&st[k].n>0.6*frames.length;           // мелькнула на пару кадров
+      const idle=both>0&&dist>FAR&&st[j].act<3&&st[j].act<0.3*st[k].act;           // далеко, почти не сдвинулась и не меняла форму
+      if(rare||idle) keep=k;
+    }
+    if(keep<0) return frames;
+    return frames.filter(f=>f.lm[keep]).map(f=>f.lm[1-keep]?one(f,keep):f);
+  }
+  // для неподвижной позы: если рук две и они далеко друг от друга — берём ту, что выше (свободная рука обычно внизу)
+  function dropLow(frames){
+    const last=frames[frames.length-1]; if(!last||!last.raw[0]||!last.raw[1]) return frames;
+    if(Math.hypot(last.raw[0][0]-last.raw[1][0],last.raw[0][1]-last.raw[1][1])/((last.hs[0]+last.hs[1])/2)<=FAR) return frames;
+    const keep=last.raw[0][1]<=last.raw[1][1]?0:1;
+    return frames.filter(f=>f.lm[keep]).map(f=>f.lm[1-keep]?one(f,keep):f);
+  }
+  // левша: зеркалим кадр, чтобы ведущая рука попадала туда же, куда у правши
+  function mirrorHands(lms,hds){
+    return {lms:lms.map(h=>h.map(p=>({x:1-p.x,y:p.y,z:p.z}))),hds:(hds||[]).map(h=>({label:h&&h.label==="Left"?"Right":"Left"}))};
+  }
+
+  // ---------- расстояния ----------
+  function frameDist(a,b){ let s=0; for(let j=0;j<DIM;j++){ const d=a[j]-b[j]; s+=d*d; } return s; }
+  function prep(s){
+    const fr=[],dl=[],mean=new Float32Array(DIM); let maxDelta=0;
+    for(let i=0;i<T;i++){ const f=s.seq.subarray(i*DIM,(i+1)*DIM); fr.push(f); for(let j=0;j<DIM;j++) mean[j]+=f[j]/T; }
+    for(let i=0;i<T;i++){
+      const d=new Float32Array(DIM);
+      if(i>0){ let q=0; for(let j=0;j<DIM;j++){ d[j]=fr[i][j]-fr[i-1][j]; q+=d[j]*d[j]; } if(q>maxDelta) maxDelta=q; }
+      dl.push(d);
+    }
+    let trRange=0; const tr=s.traj||null;
+    if(tr){ let a=1e9,b=-1e9,c=1e9,e=-1e9; for(let i=0;i<T;i++){ a=Math.min(a,tr[i*3]); b=Math.max(b,tr[i*3]); c=Math.min(c,tr[i*3+1]); e=Math.max(e,tr[i*3+1]); } trRange=Math.max(b-a,e-c); }
+    const quiet=s.type==="gesture"&&Math.sqrt(maxDelta)<0.6&&trRange<0.3; // «жест» без движения — сравниваем и как позу
+    return {fr,dl,tr,mean,label:s.label,type:s.type,id:s.id,quiet};
+  }
+  // DTW: жест узнаётся, даже если показан быстрее/медленнее
+  function dtw(A,B){
+    const INF=1e18, useTr=A.tr&&B.tr;
+    let prev=new Float64Array(T).fill(INF), cur=new Float64Array(T);
+    for(let i=0;i<T;i++){
+      cur.fill(INF);
+      const j0=Math.max(0,i-DTW_BAND), j1=Math.min(T-1,i+DTW_BAND);
+      for(let j=j0;j<=j1;j++){
+        let c=frameDist(A.fr[i],B.fr[j])+W_VEL*frameDist(A.dl[i],B.dl[j]);
+        if(useTr){ const x=A.tr[i*3]-B.tr[j*3], y=A.tr[i*3+1]-B.tr[j*3+1], z=A.tr[i*3+2]-B.tr[j*3+2]; c+=W_TRAJ*(x*x+y*y+z*z); }
+        let best;
+        if(i===0&&j===0) best=0;
+        else{ best=INF; if(j>0&&cur[j-1]<best) best=cur[j-1]; if(i>0&&prev[j]<best) best=prev[j]; if(i>0&&j>0&&prev[j-1]<best) best=prev[j-1]; }
+        cur[j]=c+best;
+      }
+      const tmp=prev; prev=cur; cur=tmp;
+    }
+    return Math.sqrt(prev[T-1]/T);
+  }
+  function poseDist(A,B){ return Math.sqrt(frameDist(A.mean,B.mean)); }
+
+  // ---------- порог «это не похоже ни на что»: по разбросу собственных записей каждого слова ----------
+  const CAL_G={k:2.0,add:0.4,min:1.8,max:4.0,def:2.6}, CAL_P={k:2.0,add:0.4,min:1.6,max:3.2,def:2.2};
+  // fixed — готовые пороги (базовый словарь); only — метки, для которых порог надо пересчитать
+  function calibrate(pool,dist,c,fixed,only){
+    const by={}; for(const p of pool){ if(only&&!only.has(p.label)) continue; (by[p.label]=by[p.label]||[]).push(p); }
+    const map=Object.assign({},fixed||{});
+    for(const l in by){
+      const a=by[l].slice(0,15); if(a.length<2) continue;
+      const nn=a.map((x,i)=>{ let m=1e18; for(let j=0;j<a.length;j++) if(j!==i){ const d=dist(x,a[j]); if(d<m) m=d; } return m; }).sort((x,y)=>x-y);
+      map[l]=Math.min(c.max,Math.max(c.min,c.k*nn[Math.floor(nn.length/2)]+c.add));
+    }
+    const vals=Object.values(map).sort((x,y)=>x-y);
+    return {map,def:vals.length?vals[Math.floor(vals.length/2)]:c.def};
+  }
+  // base (необязательно) — заранее подготовленный базовый словарь: {preps, thrG, thrP}
+  function buildIndex(samples,base){
+    const user=samples.map(prep), own=new Set(user.map(p=>p.label));
+    const preps=base?user.concat(base.preps):user;   // записи пользователя идут первыми — они в приоритете при калибровке
+    const g=preps.filter(p=>p.type==="gesture"), ps=preps.filter(p=>p.type==="pose"||p.quiet);
+    return {preps,g,p:ps,
+      thrG:calibrate(g,dtw,CAL_G,base&&base.thrG,base?own:null),
+      thrP:calibrate(ps,poseDist,CAL_P,base&&base.thrP,base?own:null)};
+  }
+  function prepBase(samples,thrG,thrP){
+    const preps=samples.map(prep);
+    if(thrG&&thrP) return {preps,thrG,thrP};
+    const g=preps.filter(p=>p.type==="gesture"), ps=preps.filter(p=>p.type==="pose"||p.quiet);
+    return {preps,thrG:calibrate(g,dtw,CAL_G).map,thrP:calibrate(ps,poseDist,CAL_P).map};
+  }
+
+  // ---------- k-NN: взвешенное голосование + запас до чужого слова + абсолютная близость ----------
+  function classify(q,pool,dist,thr,strict,k){
+    if(!pool.length) return null;
+    k=k||5; strict=strict||1;
+    const arr=pool.map(s=>({label:s.label,d:dist(q,s)})).sort((a,b)=>a.d-b.d);
+    const top=arr.slice(0,Math.min(k,arr.length)), votes={}; let sum=0;
+    for(const t of top){ const w=1/(t.d+1e-6); votes[t.label]=(votes[t.label]||0)+w; sum+=w; }
+    let best=null,bv=-1; for(const l in votes) if(votes[l]>bv){ bv=votes[l]; best=l; }
+    const per={}; for(const t of arr) if(!(t.label in per)) per[t.label]=t.d;
+    const tl=l=>((thr.map[l]||thr.def)/strict);
+    const dB=per[best]; let dO=null; for(const l in per) if(l!==best&&(dO===null||per[l]<dO)) dO=per[l];
+    const margin=dO===null?1:Math.max(0,Math.min(1,(dO-dB)/(dO+1e-6)));
+    const ratio=dB/tl(best), fit=Math.max(0,1-ratio*ratio);
+    const conf=(bv/sum)*0.45+margin*0.30+fit*0.25;
+    const cand=Object.keys(per).map(l=>{ const r=per[l]/tl(l); return {label:l,d:per[l],sim:1/(1+r*r)}; }).sort((a,b)=>b.sim-a.sim).slice(0,3);
+    return {label:best,conf,d:dB,ratio,rejected:ratio>1,top:cand};
+  }
+  function classifyGesture(index,q,strict){ return classify(prep({seq:q.seq,traj:q.traj,type:"q"}),index.g,dtw,index.thrG,strict); }
+  function classifyPose(index,vec,strict){ return classify({mean:vec},index.p,poseDist,index.thrP,strict); }
+
+  // ---------- обучение: из записанного клипа вырезаем сам жест тем же сегментатором, что и при переводе ----------
+  // buf: [{fr,motion,dt,th}] ; возвращает {type:'gesture'|'pose', seq, traj, visible} или null
+  function extractTraining(buf,cfg){
+    const present=buf.filter(b=>b.fr.present);
+    if(present.length<3) return null;
+    const seg=new Segmenter(), segs=[];
+    for(const b of buf){ for(const e of seg.step(b.fr,b.motion,b.dt,b.th,cfg)) if(e.type==="segment") segs.push(e); }
+    const tail=seg.flush(); if(tail) segs.push(tail);
+    const good=segs.filter(s=>s.frames.length>=4&&s.path>=0.3);
+    const visible=present.length/buf.length;
+    if(good.length){
+      const clean=good.filter(s=>!s.appear&&s.reason!=="gone");
+      const pick=(clean.length?clean:good).reduce((a,b)=>b.path>a.path?b:a);
+      const q=buildSeq(dropIdle(pick.frames));
+      return {type:"gesture",seq:q.seq,traj:q.traj,visible,clean:clean.length>0};
+    }
+    // движения не было — это неподвижная поза: усредняем самые спокойные кадры
+    const calm=present.slice().sort((a,b)=>(a.motion||0)-(b.motion||0)).slice(0,8).map(b=>b.fr);
+    const q=poseSeq(meanVec(dropLow(calm)));
+    return {type:"pose",seq:q.seq,traj:q.traj,visible,clean:true};
+  }
+
+  // ---------- перенос записей старой версии (v2: без поправки на пропорции кадра, без обрезки) ----------
+  function legacyConvert(src,type){
+    if(!src||src.length!==T*DIM) return null;
+    const a=4/3, out=new Float32Array(T*DIM);
+    for(let i=0;i<T;i++){
+      const o=i*DIM; let s=0,n=0;
+      for(let h=0;h<2;h++){
+        const b=o+h*HDIM; let pres=false;
+        for(let j=0;j<HDIM;j++){ const v=src[b+j]; if(typeof v!=="number"||!isFinite(v)) return null; if(v!==0) pres=true; }
+        if(!pres) continue;
+        s+=Math.hypot(a*(src[b+27]-src[b]), src[b+28]-src[b+1], a*(src[b+29]-src[b+2])); n++;
+      }
+      s=n?s/n:1; if(s<1e-6) s=1;
+      for(let j=0;j<DIM;j+=3){ out[o+j]=a*src[o+j]/s; out[o+j+1]=src[o+j+1]/s; out[o+j+2]=a*src[o+j+2]/s; }
+    }
+    if(type!=="gesture") return out;
+    // грубая обрезка неподвижных краёв (в старых записях жест занимал только середину 3-секундного клипа)
+    const d=[0]; let m=0;
+    for(let i=1;i<T;i++){ const v=Math.sqrt(frameDist(out.subarray(i*DIM,(i+1)*DIM),out.subarray((i-1)*DIM,i*DIM))); d.push(v); if(v>m) m=v; }
+    if(m<0.6) return out;
+    let first=-1,last=-1; for(let i=1;i<T;i++) if(d[i]>0.3*m){ if(first<0) first=i; last=i; }
+    const a0=Math.max(0,first-2), a1=Math.min(T-1,last+1), L=a1-a0+1;
+    if(L>=T-2) return out;
+    const res=new Float32Array(T*DIM);
+    for(let i=0;i<T;i++){
+      const pos=a0+i*(L-1)/(T-1), k=Math.floor(pos), k1=Math.min(a1,k+1), w=pos-k;
+      for(let j=0;j<DIM;j++){ const u=out[k*DIM+j], v=out[k1*DIM+j]; res[i*DIM+j]=((u===0)!==(v===0))?(w<0.5?u:v):u+(v-u)*w; }
+    }
+    return res;
+  }
+
+  // ---------- текст ----------
+  function isLetterLabel(l){ return [...l].length===1&&l.toUpperCase()===l&&l.toLowerCase()!==l; }
+  const key=s=>s.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
+  // распознанные слова и буквы -> строка (буквы дактиля слипаются в слово)
+  function renderTokens(tokens){
+    let out="", prev=null;
+    for(const t of tokens){
+      if(t.k==="b"){ prev="b"; continue; }
+      if(t.k==="l"&&prev==="l") out+=t.t; else out+=(out?" ":"")+t.t;
+      prev=t.k;
+    }
+    return out;
+  }
+  // фраза -> план показа: сначала самые длинные совпадения со словарём («как тебя зовут»), остальное — по буквам
+  function planText(text,labels){
+    const phrase=new Map(), letter=new Map();
+    for(const l of labels){ if(isLetterLabel(l)) letter.set(l,l); else if(!phrase.has(key(l))) phrase.set(key(l),l); }
+    const words=(text||"").split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"")).filter(Boolean);
+    const plan=[]; let i=0;
+    while(i<words.length){
+      let hit=false;
+      for(let n=Math.min(5,words.length-i);n>=1;n--){
+        const l=phrase.get(key(words.slice(i,i+n).join(" ")));
+        if(l){ plan.push({word:words.slice(i,i+n).join(" "),items:[{label:l,kind:"sign"}]}); i+=n; hit=true; break; }
+      }
+      if(hit) continue;
+      const items=[];
+      for(const ch of words[i]){
+        if(!/[\p{L}\p{N}]/u.test(ch)) continue;
+        const l=letter.get(ch.toUpperCase())||phrase.get(key(ch));
+        items.push(l?{label:l,kind:"letter",ch:ch.toUpperCase()}:{label:null,kind:"missing",ch:ch.toUpperCase()});
+      }
+      if(items.length) plan.push({word:words[i],items});
+      i++;
+    }
+    return plan;
+  }
+  // запись как целые числа (значение*1000): компактно и одинаково на всех устройствах
+  function toI16(s){
+    const a=new Int16Array(s.seq.length+(s.traj?s.traj.length:0)); let k=0;
+    const q=v=>Math.max(-32767,Math.min(32767,Math.round(v*1000)));
+    for(let i=0;i<s.seq.length;i++) a[k++]=q(s.seq[i]);
+    if(s.traj) for(let i=0;i<s.traj.length;i++) a[k++]=q(s.traj[i]);
+    return a;
+  }
+  // отпечаток содержимого записи: её «паспорт» при импорте и синхронизации (одинаковая запись = один отпечаток)
+  function contentKey(s){
+    const a=toI16(s); let h1=0xdeadbeef^a.length, h2=0x41c6ce57;
+    const mix=c=>{ h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); };
+    for(const ch of s.label+"|"+s.type) mix(ch.codePointAt(0));
+    for(let i=0;i<a.length;i++) mix(a[i]&0xffff);
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
+  }
+  function pack(s){
+    const b=new Uint8Array(toI16(s).buffer); let str="";
+    for(let i=0;i<b.length;i+=8192) str+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+    return btoa(str);
+  }
+  function unpack(b64){
+    let str; try{ str=atob(b64); }catch(e){ return null; }
+    const n=str.length/2; if(n!==T*DIM&&n!==T*DIM+T*TDIM) return null;
+    const b=new Uint8Array(str.length); for(let i=0;i<str.length;i++) b[i]=str.charCodeAt(i);
+    const a=new Int16Array(b.buffer), f=Float32Array.from(a,v=>v/1000);
+    return {seq:f.slice(0,T*DIM),traj:n>T*DIM?f.slice(T*DIM):null};
+  }
+  const round3=a=>Array.from(a,v=>Math.round(v*1000)/1000);
+  const quant=a=>Float32Array.from(a,v=>Math.round(v*1000)/1000);  // 3 знака: запись в 2,5 раза компактнее
+
+  return {T,PTS,HDIM,DIM,TDIM,frameFeatures,MotionMeter,NoiseFloor,thresholds,Segmenter,buildSeq,poseSeq,meanVec,stabilize,dropIdle,dropLow,mirrorHands,handStats,
+          prep,dtw,poseDist,buildIndex,prepBase,calibrate,classifyGesture,classifyPose,extractTraining,legacyConvert,
+          isLetterLabel,renderTokens,planText,contentKey,pack,unpack,toI16,round3,quant};
+})();
+</script>
+<script>
+/* ===== Интерфейс: одна программа, две страницы. «Переводчик» (жест ⇄ текст) и «База жестов» (запись слов, аккаунт, настройки).
+   Обе страницы лежат рядом и работают с одним и тем же словарём на устройстве. ===== */
+(function(){
+  "use strict";
+  const $=s=>document.querySelector(s);
+  const PAGE=document.body.dataset.page==="base"?"base":"tr";
+  // ссылка из письма (подтверждение почты, сброс пароля) могла привести на переводчик — аккаунт живёт в «Базе»
+  if(PAGE==="tr"&&/[#&](access_token|error_code|error_description)=/.test(location.hash)){ location.replace(new URL($("#toBase").getAttribute("href"),location.href).href.split("#")[0]+location.hash); return; }
+  let mode=PAGE==="base"?"teach":"rec", loaded=false;
+  const {T,DIM,PTS,HDIM,TDIM}=RSL;
+  const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  const readJSON=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
+  const writeJSON=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+  const video=$("#video"), canvas=$("#canvas"), ctx=canvas.getContext("2d"), stage=$("#stage");
+  const statusEl=$("#status"), predIdle=$("#predIdle"), predLabel=$("#predLabel"), predConf=$("#predConf");
+  const recDot=$("#recDot"), recText=$("#recText");
+
+  // ================= настройки (сохраняются между запусками) =================
+  const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+  const DEF={conf:58,strict:100,pause:350,sens:100,hold:550,avSpeed:100,series:5,autoSpeak:true,beeps:true,poses:true,useBase:true,lefty:false,video:false,vconf:40,lite:coarse};
+  const S=Object.assign({cat:"Приветствия"},DEF,readJSON("rsl_settings_v3",{}));
+  const saveS=()=>writeJSON("rsl_settings_v3",S);
+  const FMT={vconf:v=>v+"%",conf:v=>v+"%",strict:v=>v+"%",pause:v=>v+" мс",sens:v=>v+"%",hold:v=>v+" мс",avSpeed:v=>"×"+(v/100).toFixed(1)};
+  const shows=[];
+  document.querySelectorAll("[data-key]").forEach(el=>{
+    const k=el.dataset.key, out=el.parentElement.querySelector(".val"), chk=el.type==="checkbox";
+    const show=()=>{ if(chk) el.checked=!!S[k]; else el.value=S[k]; if(out) out.textContent=FMT[k]?FMT[k](S[k]):S[k]; };
+    show(); shows.push(show);
+    el.addEventListener(el.type==="range"?"input":"change",()=>{ S[k]=chk?el.checked:+el.value; show(); saveS(); if(k==="lite"&&hands) applyHandsOptions(); if(k==="useBase"){ invalidate(); renderAll(); idleText(); } if(k==="video") VM.toggle(); });
+  });
+  $("#resetBtn").onclick=()=>{ Object.assign(S,DEF); saveS(); shows.forEach(f=>f()); if(hands) applyHandsOptions(); toast("Настройки сброшены"); };
+  const cfg=()=>({pauseMs:S.pause,holdMs:S.poses?S.hold:1e12,gapMs:250,maxMs:4500,breakMs:1200});
+
+  // ================= уведомления (отдельно от статуса камеры) =================
+  let toastTimer=null;
+  function toast(msg,kind,ms,act){
+    const el=$("#toast"), b=$("#toastAct");
+    $("#toastMsg").textContent=msg; el.className="toast show "+(kind||"ok");
+    if(act){ b.style.display=""; b.textContent=act.label; b.onclick=()=>{ el.classList.remove("show"); act.fn(); }; } else b.style.display="none";
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),ms||(kind&&kind!=="ok"?7000:4500));
+  }
+  function setStatus(msg,bad){ statusEl.textContent=msg; statusEl.classList.toggle("bad",!!bad); statusEl.classList.toggle("fade",msg==="Камера работает"); }
+
+  // ================= хранилище: IndexedDB (нет лимита в 5 МБ, как у localStorage) =================
+  const Store={
+    db:null,
+    open(){ return new Promise((res,rej)=>{
+      let rq; try{ rq=indexedDB.open("rsl_translator",1); }catch(e){ rej(e); return; }
+      rq.onupgradeneeded=()=>{ const db=rq.result; db.createObjectStore("samples",{keyPath:"id",autoIncrement:true}); db.createObjectStore("meta"); };
+      rq.onsuccess=()=>{ this.db=rq.result; res(); }; rq.onerror=()=>rej(rq.error); rq.onblocked=()=>rej(new Error("blocked"));
+    }); },
+    tx(store,mode,fn){ return new Promise((res,rej)=>{
+      let out; const tx=this.db.transaction(store,mode);
+      tx.oncomplete=()=>res(out); tx.onerror=tx.onabort=()=>rej(tx.error||new Error("Ошибка хранилища"));
+      try{ out=fn(tx.objectStore(store)); }catch(e){ rej(e); }
+    }); },
+    all(){ return this.tx("samples","readonly",s=>s.getAll()).then(r=>r.result); },
+    addMany(recs){ return this.tx("samples","readwrite",s=>recs.map(r=>{ const c=Object.assign({},r); delete c.id; return s.add(c); })).then(rs=>rs.map(r=>r.result)); },
+    delMany(ids){ return this.tx("samples","readwrite",s=>{ ids.forEach(id=>s.delete(id)); }); },
+    putMany(recs){ return this.tx("samples","readwrite",s=>{ recs.forEach(r=>{ if(r.id>0) s.put(r); }); }); },
+    clear(){ return this.tx("samples","readwrite",s=>{ s.clear(); }); },
+    metaGet(k){ return this.tx("meta","readonly",s=>s.get(k)).then(r=>r.result); },
+    metaSet(k,v){ return this.tx("meta","readwrite",s=>{ s.put(v,k); }); }
+  };
+  let dataset=[], index=null, storeOK=false, tmpId=-1, persistAsked=false, medoids={};
+  function invalidate(){ index=null; medoids={}; }
+  // базовый словарь (файл rsl-base.bin рядом со страницей): только для чтения, не хранится в браузере и не синхронизируется
+  let baseSet=[], basePrep=null, baseInfo=null;
+  const baseOn=()=>S.useBase&&baseSet.length>0;
+  const haveAny=()=>dataset.length>0||baseOn();
+  function getIndex(){ return index||(index=RSL.buildIndex(dataset,baseOn()?basePrep:null)); }
+  function labelCounts(){ const m={}; for(const s of dataset) m[s.label]=(m[s.label]||0)+1; return m; }
+  function allLabels(){ const set=new Set(Object.keys(labelCounts())); if(baseOn()) for(const l of baseInfo.labels) set.add(l); return [...set]; }
+  const samplesOf=l=>{ const own=dataset.filter(s=>s.label===l); return own.length||!baseOn()?own:baseSet.filter(s=>s.label===l); };
+  function fixRec(r){
+    if(!(r.seq instanceof Float32Array)) r.seq=Float32Array.from(r.seq);
+    if(r.traj&&!(r.traj instanceof Float32Array)) r.traj=Float32Array.from(r.traj);
+    if(!r.h) r.h=RSL.contentKey(r);
+    return r;
+  }
+  async function loadBase(){
+    try{
+      const res=await fetch("rsl-base.bin",{cache:"no-cache"}); if(!res.ok) return;
+      const buf=await res.arrayBuffer(), dv=new DataView(buf);
+      if(buf.byteLength<12||dv.getUint32(0,true)!==0x424c5352||dv.getUint32(4,true)!==1) throw new Error("формат");   // "RSLB", версия 1
+      const hl=dv.getUint32(8,true), info=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,12,hl)));
+      const off=12+hl+((12+hl)%2), per=T*DIM+T*TDIM, n=info.lab.length;
+      if(info.T!==T||info.DIM!==DIM||buf.byteLength<off+n*per*2) throw new Error("размер");
+      const all=Float32Array.from(new Int16Array(buf,off,n*per),v=>v/1000);
+      baseSet=info.lab.map((li,i)=>({id:-1e6-i,base:true,label:info.labels[li],type:info.type[i]?"pose":"gesture",cat:"Базовый словарь",
+        seq:all.subarray(i*per,i*per+T*DIM),traj:all.subarray(i*per+T*DIM,(i+1)*per),legacy:false}));
+      baseInfo=info; basePrep=RSL.prepBase(baseSet,info.thrG,info.thrP);
+      invalidate(); renderAll(); idleText();
+    }catch(e){ console.error(e); toast("Файл базового словаря rsl-base.bin повреждён — он не загружен","warn"); }
+  }
+  const storeFail=e=>{ console.error(e); toast("⚠ Не удалось сохранить изменения на устройстве ("+((e&&e.name)||"ошибка")+"). Сделай «Экспорт», чтобы не потерять словарь.","bad",12000); };
+  async function addSamples(list){
+    if(!list.length) return;
+    for(const s of list){ if(s.id==null) s.id=tmpId--; if(!s.h) s.h=RSL.contentKey(s); }
+    dataset.push(...list); invalidate(); renderAll();
+    Sync.added(list);
+    if(!storeOK) return;
+    try{
+      const ids=await Store.addMany(list); list.forEach((s,i)=>{ s.id=ids[i]; });
+      if(!persistAsked&&navigator.storage&&navigator.storage.persist){ persistAsked=true; navigator.storage.persist().catch(()=>{}); }
+    }catch(e){ storeFail(e); }
+  }
+  function removeSamples(list){
+    const set=new Set(list); dataset=dataset.filter(s=>!set.has(s)); invalidate(); renderAll();
+    const ids=list.map(s=>s.id).filter(id=>id>0);
+    if(storeOK&&ids.length) Store.delMany(ids).catch(storeFail);
+    Sync.removed(list);
+    list.forEach(s=>{ s.id=null; s.synced=false; });
+  }
+  // записи старой версии (ключ rsl_dataset_v2 в localStorage и старые файлы экспорта)
+  function legacyToSamples(arr){
+    const out=[]; let bad=0;
+    for(const x of arr){
+      if(!x||typeof x.label!=="string"||!x.label.trim()||!x.seq){ bad++; continue; }
+      const type=x.type==="pose"?"pose":"gesture", seq=RSL.legacyConvert(x.seq,type);
+      if(!seq){ bad++; continue; }
+      out.push({label:x.label.trim().slice(0,60),type,cat:typeof x.cat==="string"?x.cat:"Моё",seq:RSL.quant(seq),traj:null,legacy:true,ts:Date.now()});
+    }
+    return {out,bad};
+  }
+  function parseImport(obj){
+    if(Array.isArray(obj)) return legacyToSamples(obj);
+    if(!obj||obj.format!=="rsl-vocab"||!Array.isArray(obj.samples)) return null;
+    if(!(obj.version>=3)) return legacyToSamples(obj.samples);
+    const okNum=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==="number"&&isFinite(v));
+    const out=[]; let bad=0;
+    for(const x of obj.samples){
+      if(!x||typeof x.label!=="string"||!x.label.trim()||!okNum(x.seq,T*DIM)||(x.traj!=null&&!okNum(x.traj,T*TDIM))){ bad++; continue; }
+      out.push({label:x.label.trim().slice(0,60),type:x.type==="pose"?"pose":"gesture",cat:typeof x.cat==="string"?x.cat:"Моё",seq:Float32Array.from(x.seq),traj:x.traj?Float32Array.from(x.traj):null,legacy:!!x.legacy,ts:Date.now()});
+    }
+    return {out,bad};
+  }
+  async function init(){
+    let old=[]; try{ old=JSON.parse(localStorage.getItem("rsl_dataset_v2"))||[]; }catch(e){}
+    try{
+      await Store.open(); storeOK=true;
+      dataset=(await Store.all()).map(fixRec);
+      if(old.length&&!(await Store.metaGet("migratedV2"))){
+        const r=legacyToSamples(old); await addSamples(r.out); await Store.metaSet("migratedV2",Date.now());
+        if(r.out.length) toast(`Словарь прежней версии перенесён: ${r.out.length} записей. Старые записи работают, но точнее будет перезаписать важные слова заново.`,"ok",12000);
+      }
+    }catch(e){
+      console.error(e); storeOK=false;
+      dataset=legacyToSamples(old).out; dataset.forEach(s=>{ s.id=tmpId--; });
+      toast("⚠ Браузер не дал доступ к хранилищу (возможно, приватный режим). Новые записи пропадут после закрытия страницы — сохраняй их через «Экспорт».","bad",15000);
+    }
+    loaded=true; invalidate(); renderAll(); idleText();
+    loadBase(); Sync.boot(); VM.detect();
+  }
+
+  // ================= категории и стартовый словарь =================
+  const CATS={
+    "Моё":[],
+    "Приветствия":["привет","пока","доброе утро","спокойной ночи"],
+    "Ответы":["да","нет","хорошо","плохо","спасибо","пожалуйста","извини"],
+    "Семья":["мама","папа","я","ты","люблю"],
+    "Просьбы/чувства":["помоги","понимаю","не понимаю","подожди","всё хорошо"],
+    "Еда":["хочу есть","хочу пить"],
+    "Вопросы":["как дела","как тебя зовут"],
+    "Дом":["дом"],
+    "Алфавит (дактиль)":["А","Б","В","Г","Д","Е","Ё","Ж","З","И","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ъ","Ы","Ь","Э","Ю","Я"]
+  };
+  let selectedCat=CATS[S.cat]?S.cat:"Приветствия";
+  // тема нового слова определяется сама: как у прежних записей этого слова, иначе по спискам подсказок
+  function catFor(l){
+    const ex=dataset.find(x=>x.label===l); if(ex) return ex.cat||"Моё";
+    const k=l.toLowerCase(); for(const c of Object.keys(CATS)) if(CATS[c].some(w=>w.toLowerCase()===k)) return c;
+    return RSL.isLetterLabel(l)?"Алфавит (дактиль)":"Моё";
+  }
+  (function(){ const sel=$("#catSelect"); for(const c of Object.keys(CATS)){ const o=document.createElement("option"); o.value=c; o.textContent=c; sel.appendChild(o); } sel.value=selectedCat;
+    sel.onchange=e=>{ selectedCat=S.cat=e.target.value; saveS(); renderStarters(); }; })();
+  function renderStarters(){
+    const box=$("#starters"), counts=labelCounts(), list=CATS[selectedCat]||[]; box.innerHTML="";
+    if(!list.length){ box.innerHTML='<span class="muted" style="font-size:13px">здесь будут твои собственные слова — впиши слово в поле выше</span>'; return; }
+    for(const p of list){
+      const have=counts[p]||0, c=document.createElement("button"); c.className="chip"; c.type="button";
+      c.innerHTML=`${have?"<b>✓</b> ":""}<span>${esc(p)}</span>${have?` <b>${have}</b>`:""}`;
+      c.onclick=()=>{ $("#labelInput").value=p; refreshCap(); $("#labelInput").scrollIntoView({block:"nearest"}); };
+      box.appendChild(c);
+    }
+  }
+  // словарь по категориям; нажатие на слово открывает его записи
+  function renderDict(){
+    const box=$("#chips");
+    if(!dataset.length){ box.innerHTML='<span class="muted" style="font-size:13px">пока пусто</span>'; }
+    else{
+      const groups={}, counts=labelCounts(), types={};
+      for(const s of dataset){ (groups[s.cat||"Моё"]=groups[s.cat||"Моё"]||new Set()).add(s.label); (types[s.label]=types[s.label]||new Set()).add(s.type); }
+      box.innerHTML="";
+      for(const cat of Object.keys(groups)){
+        const h=document.createElement("div"); h.className="hint"; h.style.margin="10px 0 4px"; h.textContent="• "+cat; box.appendChild(h);
+        const row=document.createElement("div"); row.className="chips"; row.style.marginTop="0";
+        for(const l of groups[cat]){
+          const t=[...types[l]].map(x=>x==="pose"?"поза":"жест").join("/");
+          const c=document.createElement("span"); c.className="chip";
+          c.innerHTML=`<button class="chip" type="button" style="border:0;padding:0;background:none" title="Показать записи"><span>${esc(l)}</span> <b>${counts[l]}</b> <span class="t">${t}</span></button><button class="x" type="button" title="Удалить слово" aria-label="Удалить слово ${esc(l)}">✕</button>`;
+          c.firstChild.onclick=()=>openManager(l);
+          c.querySelector(".x").onclick=()=>deleteWord(l);
+          row.appendChild(c);
+        }
+        box.appendChild(row);
+      }
+    }
+    const words=Object.keys(labelCounts()).length;
+    $("#storeInfo").textContent=dataset.length?`Слов: ${words} · записей: ${dataset.length} · `+(storeOK?"хранятся на этом устройстве. Нажми на слово, чтобы посмотреть записи.":"⚠ хранилище недоступно, записи временные"):(storeOK?"":"⚠ хранилище недоступно, записи будут временными");
+  }
+  function renderBase(){
+    const box=$("#baseBox"); if(!baseSet.length){ box.style.display="none"; $("#baseCredit").style.display="none"; return; }
+    box.style.display=""; $("#baseCredit").style.display="";
+    $("#baseSum").textContent=`Базовый словарь · слов: ${baseInfo.labels.length}`+(S.useBase?"":" (выключен)");
+    const list=$("#baseWords");
+    if(list.childElementCount!==baseInfo.labels.length){
+      list.innerHTML="";
+      for(const l of baseInfo.labels){ const c=document.createElement("button"); c.className="chip"; c.type="button"; c.textContent=l; c.onclick=()=>openManager(l); list.appendChild(c); }
+    }
+  }
+  function deleteWord(l){
+    const list=dataset.filter(s=>s.label===l);
+    if(!list.length||!confirm(`Удалить слово «${l}» и все его записи (${list.length})?`)) return;
+    removeSamples(list); closeManager(); toast(`Слово «${l}» удалено`,"warn",8000,{label:"Вернуть",fn:()=>addSamples(list)});
+  }
+  function refreshCap(){
+    const lbl=$("#labelInput").value.trim(), n=lbl?(labelCounts()[lbl]||0):0;
+    $("#capCount").textContent=lbl?`«${lbl}»: записей ${n}${n<8?" — нужно ещё "+(8-n):" ✓"}`:"";
+    $("#capBar").style.width=Math.min(100,n*10)+"%";
+    const g=$("#recGestureBtn"), p=$("#capturePoseBtn");
+    if(ser.active){ g.disabled=ser.kind!=="gesture"; p.disabled=ser.kind!=="pose"; }
+    else{ g.disabled=p.disabled=!lbl; }     // камеру включит сама кнопка записи
+  }
+  function renderEmpty(){ $("#emptyHint").style.display=loaded&&!haveAny()?"":"none"; }
+  function renderAll(){ renderStarters(); renderDict(); renderBase(); renderAvatarWords(); refreshCap(); renderEmpty(); }
+
+  // ================= звук =================
+  let audioCtx=null;
+  function beep(freq,dur){
+    if(!S.beeps) return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime;
+      o.frequency.value=freq; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.start(t); o.stop(t+dur);
+    }catch(e){}
+  }
+  let ttsWarned=false;
+  function speak(text){
+    if(!text) return;
+    if(!window.speechSynthesis){ if(!ttsWarned){ ttsWarned=true; toast("Этот браузер не умеет озвучивать текст","warn"); } return; }
+    const u=new SpeechSynthesisUtterance(text.toLowerCase()); u.lang="ru-RU";
+    const v=speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang)); if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }
+
+  // ================= текст перевода и история фраз =================
+  let tokens=[];
+  const sentenceText=()=>RSL.renderTokens(tokens);
+  function renderSentence(){
+    const box=$("#sentence"), last=tokens[tokens.length-1]; box.textContent=sentenceText(); box.scrollTop=box.scrollHeight;
+    $("#spaceBtn").style.display=last&&last.k==="l"?"":"none";       // «Пробел» нужен, только пока слово набирается по буквам
+  }
+  function endLetters(){               // закончить слово, набранное буквами дактиля
+    const last=tokens[tokens.length-1]; if(!last||last.k!=="l") return;
+    let w=""; for(let i=tokens.length-1;i>=0&&tokens[i].k==="l";i--) w=tokens[i].t+w;
+    tokens.push({k:"b"}); if(S.autoSpeak) speak(w);
+  }
+  function addLabel(l){
+    const letter=RSL.isLetterLabel(l);
+    if(!letter) endLetters();
+    tokens.push({k:letter?"l":"w",t:l}); renderSentence();
+    if(!letter&&S.autoSpeak) speak(l);
+  }
+  function backspace(){ while(tokens.length&&tokens[tokens.length-1].k==="b") tokens.pop(); tokens.pop(); renderSentence(); }
+  function clearText(){ tokens=[]; lastAdded=null; renderSentence(); }
+  $("#speakBtn").onclick=()=>speak(sentenceText());
+  $("#backBtn").onclick=backspace;
+  $("#newBtn").onclick=clearText;
+  $("#spaceBtn").onclick=()=>{ endLetters(); renderSentence(); };
+
+  // ================= состояние на видео: рамка, подпись, три лучших варианта =================
+  let stTimer=null, candTimer=null;
+  function setStage(st,ms){ stage.dataset.st=st; clearTimeout(stTimer); if(ms) stTimer=setTimeout(()=>{ stage.dataset.st=camOn?(seg.state==="cap"?"cap":"idle"):"off"; },ms); }
+  function setIdle(msg){ predIdle.textContent=msg; predIdle.style.display="inline"; predLabel.style.display="none"; predConf.textContent=""; $("#predBox").classList.toggle("empty",!msg); }
+  function idleText(){
+    setIdle(!camOn||mode==="avatar"?"":
+      mode==="teach"?(lastPresentUI?"Рука в кадре — можно записывать":"Рука не видна — покажи её в кадр"):
+      haveAny()?"Жду жест…":"");
+  }
+  function showPred(res){ $("#predBox").classList.remove("empty"); predIdle.style.display="none"; predLabel.style.display="inline"; predLabel.textContent=res.label; predConf.textContent="уверенность "+Math.round(res.conf*100)+"%"; }
+  function showCands(res,accepted){
+    const box=$("#cands");
+    box.innerHTML=res.top.map((c,i)=>`<div class="cand${accepted&&c.label===res.label?" win":""}"><span>${esc(c.label)}</span><span>${Math.round(c.sim*100)}%</span><div class="b"><i style="width:${Math.round(c.sim*100)}%"></i></div></div>`).join("");
+    box.classList.add("show"); clearTimeout(candTimer); candTimer=setTimeout(()=>box.classList.remove("show"),4000);
+  }
+
+  // ================= перевод: события сегментатора =================
+  const meter=new RSL.MotionMeter(), floor=new RSL.NoiseFloor(), seg=new RSL.Segmenter();
+  let lastAdded=null, lastAddedAt=0;
+  function onEvents(evs){
+    for(const e of evs){
+      if(e.type==="start"){ setStage("cap"); setIdle("Записываю жест…"); }
+      else if(e.type==="segment"){
+        const res=(e.frames.length>=4&&haveAny())?RSL.classifyGesture(getIndex(),RSL.buildSeq(RSL.dropIdle(e.frames)),S.strict/100):null;
+        if(!res){ setStage("idle"); idleText(); continue; }
+        const good=!res.rejected&&res.conf>=needConf(res.label);
+        if(good){
+          seg.holdArmed=false;      // конечная поза жеста — не буква
+          const now=performance.now();
+          if(res.label!==lastAdded||now-lastAddedAt>900){ addLabel(res.label); lastAdded=res.label; lastAddedAt=now; }
+          accepted(res);
+        } else if(e.path<0.8){ setStage("idle"); idleText(); }   // мелкое движение (переход между буквами) — молча пропускаем
+        else{
+          showCands(res,false); setStage("no",800);
+          setIdle(res.rejected?"Не похоже ни на один выученный жест":`Неуверенно: «${res.label}» (${Math.round(res.conf*100)}%) — повтори чётче`);
+        }
+      }
+      else if(e.type==="hold"){
+        if(!haveAny()) continue;
+        const res=RSL.classifyPose(getIndex(),RSL.meanVec(RSL.dropLow(e.frames)),S.strict/100);
+        if(res&&!res.rejected&&res.conf>=needConf(res.label)){ addLabel(res.label); lastAdded=res.label; lastAddedAt=performance.now(); accepted(res); }
+      }
+      else if(e.type==="break"){ endLetters(); renderSentence(); }
+    }
+  }
+  // слова, которые есть только в базовом словаре (записаны другими людьми), принимаются с порогом, подобранным при его сборке
+  function needConf(label){
+    const own=S.conf/100;
+    return baseOn()&&baseInfo.conf&&!dataset.some(s=>s.label===label)?Math.min(own,baseInfo.conf):own;
+  }
+  let ownAt=0;
+  function accepted(res){
+    ownAt=performance.now();
+    showCands(res,true); showPred(res); setStage("ok",900);
+  }
+
+  // ================= MediaPipe Hands: локальная копия, запасной вариант — закреплённая версия с CDN =================
+  const LIB_LOCAL="vendor/mediapipe/hands/", LIB_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/";
+  let libBase=null, libPromise=null, hands=null;
+  function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.crossOrigin="anonymous"; s.onload=res; s.onerror=()=>{ s.remove(); rej(new Error("LIB")); }; document.head.appendChild(s); }); }
+  function loadLib(){
+    if(typeof Hands!=="undefined"){ libBase=libBase||LIB_LOCAL; return Promise.resolve(); }
+    return libPromise||(libPromise=loadScript(LIB_LOCAL+"hands.js").then(()=>{ libBase=LIB_LOCAL; },()=>loadScript(LIB_CDN+"hands.js").then(()=>{ libBase=LIB_CDN; })).catch(e=>{ libPromise=null; throw e; }));
+  }
+  function applyHandsOptions(){ hands.setOptions({maxNumHands:2,modelComplexity:S.lite?0:1,minDetectionConfidence:0.6,minTrackingConfidence:0.6}); }
+
+  // ================= камера =================
+  let camOn=false, starting=false, stream=null, sending=false, facing="user", gotFirst=false, lastT=0, lastPresentUI=null, nHands=0;
+  const recent=[];                       // последние кадры с рукой — для записи позы
+  const rec={active:false,buf:[]};       // запись обучающего клипа
+  function stopStream(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } video.srcObject=null; }
+  // экран не гаснет, пока камера работает
+  let wake=null;
+  function keepAwake(on){
+    if(!on){ if(wake){ wake.release().catch(()=>{}); wake=null; } return; }
+    if(wake||!navigator.wakeLock||document.visibilityState!=="visible") return;
+    navigator.wakeLock.request("screen").then(w=>{ wake=w; w.addEventListener("release",()=>{ if(wake===w) wake=null; }); },()=>{});
+  }
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&camOn) keepAwake(true); });
+  async function startCamera(){
+    if(camOn||starting) return; starting=true; document.body.classList.add("cam-wait");
+    try{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext) throw new Error("INSECURE");
+      setStatus("Загружаю библиотеку распознавания…");
+      await loadLib();
+      if(!hands){ hands=new Hands({locateFile:f=>libBase+f}); applyHandsOptions(); hands.onResults(onResults); }
+      setStatus("Запрашиваю камеру…");
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:640},height:{ideal:480}}});
+      video.srcObject=stream; await video.play();
+      camOn=true; gotFirst=false; lastT=0; lastPresentUI=null; VM.toggle(); meter.reset(); seg.reset(); recent.length=0; document.body.classList.add("cam-on");
+      stage.classList.toggle("mirror",facing==="user"); stage.dataset.st="idle";
+      setStatus("Загружаю модель рук… в первый раз это может занять до минуты");
+      $("#startBtn").disabled=true; $("#stopBtn").disabled=false; keepAwake(true);
+      idleText(); refreshCap(); loop();
+    }catch(e){
+      stopStream(); console.error(e);
+      let m;
+      if(e.message==="LIB") m="Не загрузилась библиотека распознавания. Проверь, что рядом с файлом лежит папка vendor, либо подключись к интернету и обнови страницу.";
+      else if(e.message==="INSECURE") m="Браузер блокирует камеру: страница открыта не через https и не через http://localhost. На компьютере запусти start-server.bat из папки проекта.";
+      else if(e.name==="NotAllowedError"||e.name==="SecurityError") m="Доступ к камере запрещён. Нажми на значок камеры в адресной строке, разреши доступ и обнови страницу.";
+      else if(e.name==="NotFoundError"||e.name==="OverconstrainedError") m="Камера не найдена. Проверь, что она подключена.";
+      else if(e.name==="NotReadableError") m="Камера занята другой программой (Zoom, Skype, Teams…). Закрой её и попробуй снова.";
+      else m="Ошибка камеры: "+(e.name||"")+" "+(e.message||"");
+      setStatus(m,true);
+    }finally{ starting=false; document.body.classList.remove("cam-wait"); }
+  }
+  function stopCamera(msg,bad){
+    cancelSeries(); camOn=false; VM.toggle(); stopStream(); keepAwake(false); document.body.classList.remove("cam-on"); $("#mStill").style.left=$("#mStart").style.left="-10px";
+    setStatus(msg||"Камера выключена",bad); stage.dataset.st="off"; $("#mFill").style.width="0";
+    $("#startBtn").disabled=false; $("#stopBtn").disabled=true; idleText(); refreshCap();
+  }
+  function loop(){
+    if(!camOn) return;
+    if(video.readyState>=2&&!sending){
+      sending=true;
+      hands.send({image:video}).catch(e=>{ console.error(e); if(camOn) stopCamera("Не удалось запустить модель распознавания рук. Обнови страницу; если не поможет — проверь папку vendor или интернет.",true); }).finally(()=>{ sending=false; });
+    }
+    requestAnimationFrame(loop);
+  }
+  function drawHand(lm,W,H){
+    ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle="#6c8cff";
+    for(const [a,b] of HC){ ctx.beginPath(); ctx.moveTo(lm[a].x*W,lm[a].y*H); ctx.lineTo(lm[b].x*W,lm[b].y*H); ctx.stroke(); }
+    ctx.fillStyle="#46d39a"; for(const p of lm){ ctx.beginPath(); ctx.arc(p.x*W,p.y*H,3.5,0,6.3); ctx.fill(); }
+  }
+  const MAXM=4;  // правая граница шкалы движения
+  function onResults(r){
+    if(!camOn) return;
+    const img=r.image, W=img.width||video.videoWidth, H=img.height||video.videoHeight;
+    if(!W||!H) return;
+    if(canvas.width!==W||canvas.height!==H){ canvas.width=W; canvas.height=H; stage.style.setProperty("--ar",W+"/"+H); }
+    ctx.drawImage(img,0,0,W,H);
+    const lms=r.multiHandLandmarks||[], hds=r.multiHandedness||[];
+    for(const lm of lms) drawHand(lm,W,H);
+    if(!gotFirst){ gotFirst=true; setStatus("Камера работает"); idleText(); }
+    const src=S.lefty&&lms.length?RSL.mirrorHands(lms,hds):{lms,hds};    // левша: зеркалим, чтобы ведущая рука совпадала с записями правшей
+    const fr=RSL.frameFeatures(src.lms.length?src.lms:null,src.hds,W/H);
+    const now=performance.now(), dt=lastT?Math.min(200,now-lastT):33; lastT=now;
+    const motion=meter.push(fr,now); if(fr.present) floor.push(motion);
+    const th=RSL.thresholds(S.sens/100,floor.val);
+    nHands=lms.length;
+    $("#mFill").style.width=Math.min(100,(motion||0)/MAXM*100)+"%";
+    $("#mStill").style.left=Math.min(100,th.still/MAXM*100)+"%"; $("#mStart").style.left=Math.min(100,th.start/MAXM*100)+"%";
+    if(fr.present){ recent.push(fr); if(recent.length>6) recent.shift(); } else recent.length=0;
+    if(rec.active) rec.buf.push({fr,motion,dt,th});
+    if(mode==="rec"&&!ser.active) onEvents(seg.step(fr,motion,dt,th,cfg()));
+    if(fr.present!==lastPresentUI){ lastPresentUI=fr.present; if(mode==="teach"){ refreshCap(); idleText(); } }
+  }
+  $("#startBtn").onclick=startCamera;
+  $("#stopBtn").onclick=()=>stopCamera();
+  if(coarse) $("#flipBtn").style.display="";
+  $("#flipBtn").onclick=async()=>{ facing=facing==="user"?"environment":"user"; if(camOn){ stopCamera(); await startCamera(); } else toast(facing==="user"?"Выбрана фронтальная камера":"Выбрана основная камера"); };
+
+  // ================= обучение: отсчёт, серия повторов, запись клипа/позы =================
+  const ser={active:false,kind:null,left:0,total:0,label:"",cat:"",timer:null};
+  let cdTimer=null;
+  function runCountdown(sec,lbl,onDone){
+    const box=$("#countdown"), num=$("#cdNum"); let n=sec;
+    $("#cdLbl").textContent=lbl; box.style.display="flex"; num.textContent=n; beep(660,0.1);
+    cdTimer=setInterval(()=>{
+      n--;
+      if(n<=0){ clearInterval(cdTimer); cdTimer=null; box.style.display="none"; beep(990,0.18); onDone(); }
+      else{ num.textContent=n; beep(660,0.1); }
+    },1000);
+  }
+  function seriesUI(){
+    const g=$("#recGestureBtn"), p=$("#capturePoseBtn");
+    g.textContent=ser.active&&ser.kind==="gesture"?"✕ Остановить":"● Записать";
+    p.textContent=ser.active&&ser.kind==="pose"?"✕ Остановить":"＋ Буква (поза)";
+    refreshCap();
+  }
+  // кнопка записи сама включает камеру и ждёт первый кадр — отдельно включать ничего не нужно
+  let arming=false;
+  async function ensureCam(){
+    if(!camOn) await startCamera();
+    for(const t0=performance.now();camOn&&!gotFirst&&performance.now()-t0<120000;) await new Promise(r=>setTimeout(r,150));
+    return camOn&&gotFirst;
+  }
+  async function startSeries(kind){
+    if(ser.active){ cancelSeries(); toast("Запись остановлена","warn",2500); return; }
+    const lbl=$("#labelInput").value.trim().slice(0,60); if(!lbl||arming) return;
+    arming=true; let ready=false; try{ ready=await ensureCam(); } finally{ arming=false; }
+    if(!ready){ toast(statusEl.classList.contains("bad")?statusEl.textContent:"Камера не включилась — запись не начата","bad",12000); return; }
+    $("#stage").scrollIntoView({block:"nearest"});
+    Object.assign(ser,{active:true,kind,label:lbl,cat:catFor(lbl),total:Math.max(1,+S.series||1)}); ser.left=ser.total;
+    seriesUI(); nextRep(true);
+  }
+  function nextRep(first){
+    if(!ser.active) return;
+    const i=ser.total-ser.left+1;
+    runCountdown(first?3:2, ser.total>1?`«${ser.label}» — повтор ${i} из ${ser.total}`:`«${ser.label}» — приготовься…`, ()=>{ if(!ser.active) return; if(ser.kind==="gesture") recordClip(); else snapPose(); });
+  }
+  function repDone(){
+    ser.left--;
+    if(ser.active&&ser.left>0) ser.timer=setTimeout(()=>nextRep(false),1000);
+    else{ const n=ser.total; ser.active=false; seriesUI(); if(n>1) beep(1320,0.25); }
+  }
+  function cancelSeries(){
+    if(cdTimer){ clearInterval(cdTimer); cdTimer=null; } clearTimeout(ser.timer);
+    $("#countdown").style.display="none"; rec.active=false; rec.buf=[]; recDot.style.display="none";
+    if(ser.active){ ser.active=false; seriesUI(); }
+  }
+  function recordClip(){
+    rec.active=true; rec.buf=[]; recDot.style.display="flex";
+    const t0=performance.now(), dur=3000;
+    const tick=()=>{
+      if(!rec.active) return;
+      const el=performance.now()-t0; recText.textContent="запись: "+Math.max(0,(dur-el)/1000).toFixed(1)+" с";
+      if(el>=dur) finishClip(); else setTimeout(tick,50);
+    };
+    tick();
+  }
+  function finishClip(){
+    rec.active=false; recDot.style.display="none"; beep(520,0.1);
+    const r=RSL.extractTraining(rec.buf,cfg()); rec.buf=[];
+    if(!r){ toast("Рука почти не была видна — запись не сохранена. Держи руки в кадре.","bad"); repDone(); return; }
+    saveNew(r.type,r.seq,r.traj,r);
+  }
+  function snapPose(){
+    if(!recent.length){ toast("Рука не видна — поза не записана","bad"); repDone(); return; }
+    const q=RSL.poseSeq(RSL.meanVec(RSL.dropLow(recent))); beep(520,0.1);
+    saveNew("pose",q.seq,q.traj,null);
+  }
+  // оценка новой записи: совпадает ли с прежними записями слова и не путается ли с чужим
+  function feedback(s){
+    const own=dataset.filter(x=>x.label===s.label).length;
+    const res=haveAny()?(s.type==="pose"?RSL.classifyPose(getIndex(),s.seq.subarray(0,DIM),1):RSL.classifyGesture(getIndex(),s,1)):null;
+    if(res&&res.label!==s.label&&!res.rejected&&res.conf>=0.55) return "⚠ Записано, но очень похоже на «"+res.label+"» — эти жесты могут путаться";
+    if(!own) return "✓ Записано — первая запись этого слова";
+    if(res&&res.label===s.label&&!res.rejected) return "✓ Отлично — совпадает с предыдущими записями";
+    return "✓ Записано (отличается от предыдущих — для разнообразия это нормально)";
+  }
+  function saveNew(type,seq,traj,info){
+    const s={label:ser.label,type,cat:ser.cat,seq:RSL.quant(seq),traj:RSL.quant(traj),legacy:false,ts:Date.now()};
+    let msg=feedback(s), kind=msg.startsWith("⚠")?"warn":"ok";
+    if(info&&ser.kind==="gesture"&&type==="pose") msg+=". Движения не было — сохранено как неподвижная поза";
+    if(info&&info.visible<0.5){ msg="⚠ Рука была видна меньше половины записи. "+msg; kind="warn"; }
+    if(ser.total>1) msg=`${ser.total-ser.left+1}/${ser.total}: `+msg;
+    addSamples([s]); toast(msg,kind); repDone();
+  }
+  $("#labelInput").addEventListener("input",refreshCap);
+  $("#labelInput").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!ser.active){ e.preventDefault(); e.target.blur(); startSeries("gesture"); } });
+  $("#recGestureBtn").onclick=()=>startSeries("gesture");
+  $("#capturePoseBtn").onclick=()=>startSeries("pose");
+
+  // ================= словарь: экспорт, импорт, очистка =================
+  $("#exportBtn").onclick=()=>{
+    if(!dataset.length){ toast("Словарь пуст — экспортировать нечего","warn"); return; }
+    const data={format:"rsl-vocab",version:3,T,DIM,exported:new Date().toISOString(),
+      samples:dataset.map(s=>({label:s.label,type:s.type,cat:s.cat,legacy:!!s.legacy,seq:RSL.round3(s.seq),traj:s.traj?RSL.round3(s.traj):null}))};
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+    a.download="rsl-vocabulary-"+new Date().toISOString().slice(0,10)+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast(`Словарь сохранён в файл: ${dataset.length} записей`);
+  };
+  $("#importBtn").onclick=()=>$("#importFile").click();
+  $("#importFile").onchange=e=>{
+    const f=e.target.files[0]; e.target.value=""; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      let r=null; try{ r=parseImport(JSON.parse(rd.result)); }catch(err){}
+      if(!r){ toast("Не удалось прочитать файл: это не словарь RSL-переводчика","bad"); return; }
+      const have=new Set(dataset.map(x=>x.h)), fresh=[]; let dup=0;
+      for(const s of r.out){ s.h=RSL.contentKey(s); if(have.has(s.h)) dup++; else{ have.add(s.h); fresh.push(s); } }
+      addSamples(fresh);
+      toast(`Импорт: добавлено ${fresh.length}`+(dup?`, пропущено дублей ${dup}`:"")+(r.bad?`, повреждённых записей ${r.bad}`:""),r.bad?"warn":"ok",8000);
+    };
+    rd.onerror=()=>toast("Не удалось прочитать файл","bad");
+    rd.readAsText(f);
+  };
+  $("#clearBtn").onclick=()=>{
+    if(!dataset.length||!confirm(`Удалить весь словарь (${dataset.length} записей)? Это нельзя отменить. Перед удалением лучше сделать «Экспорт».`)) return;
+    const gone=dataset; dataset=[]; invalidate(); renderAll(); if(storeOK) Store.clear().catch(storeFail); Sync.removed(gone); toast("Словарь очищен","warn");
+  };
+
+  // ================= скелет руки: аватар и предпросмотр записей =================
+  function sampleFrames(s){
+    const fr=[]; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(let i=0;i<T;i++){
+      const tx=s.traj?s.traj[i*3]:0, ty=s.traj?s.traj[i*3+1]:0, sc=s.traj?Math.exp(s.traj[i*3+2]/1.5):1, hs=[];
+      for(let h=0;h<2;h++){
+        const b=i*DIM+h*HDIM, pts=new Float32Array(PTS*2); let pres=false;
+        for(let p=0;p<PTS;p++){ const x=s.seq[b+p*3], y=s.seq[b+p*3+1]; if(x||y||s.seq[b+p*3+2]) pres=true; pts[p*2]=x*sc+tx; pts[p*2+1]=y*sc+ty; }
+        if(pres) for(let p=0;p<PTS;p++){ x0=Math.min(x0,pts[p*2]); x1=Math.max(x1,pts[p*2]); y0=Math.min(y0,pts[p*2+1]); y1=Math.max(y1,pts[p*2+1]); }
+        hs.push(pres?pts:null);
+      }
+      fr.push(hs);
+    }
+    return {fr,box:x0>x1?null:{x0,y0,x1,y1}};
+  }
+  function drawSkel(c,W,H,A,p,lw){
+    c.clearRect(0,0,W,H); if(!A.box) return;
+    const f=Math.max(0,Math.min(1,p))*(T-1), i0=Math.floor(f), i1=Math.min(T-1,i0+1), w=f-i0, pad=0.14;
+    const bw=Math.max(A.box.x1-A.box.x0,1.5), bh=Math.max(A.box.y1-A.box.y0,1.5);
+    const sc=Math.min(W*(1-2*pad)/bw,H*(1-2*pad)/bh), ox=(W-(A.box.x0+A.box.x1)*sc)/2, oy=(H-(A.box.y0+A.box.y1)*sc)/2;
+    for(let h=0;h<2;h++){
+      const a=A.fr[i0][h]||A.fr[i1][h], b=A.fr[i1][h]||a; if(!a) continue;
+      const X=q=>W-((a[q*2]+(b[q*2]-a[q*2])*w)*sc+ox), Y=q=>(a[q*2+1]+(b[q*2+1]-a[q*2+1])*w)*sc+oy;   // зеркально, как в кадре
+      c.lineWidth=lw; c.lineCap="round"; c.strokeStyle=h===0?"#6c8cff":"#46d39a";
+      for(const [u,v] of HC){ c.beginPath(); c.moveTo(X(u),Y(u)); c.lineTo(X(v),Y(v)); c.stroke(); }
+      c.fillStyle="#e8ecf6"; for(let q=0;q<PTS;q++){ c.beginPath(); c.arc(X(q),Y(q),lw*0.8,0,6.3); c.fill(); }
+    }
+  }
+  // самая типичная запись слова (а не первая попавшаяся)
+  function medoid(label){
+    if(medoids[label]) return medoids[label];
+    const all=samplesOf(label); if(!all.length) return null;
+    const g=all.filter(s=>s.type==="gesture"), sub=g.length*2>=all.length?g:all.filter(s=>s.type==="pose");
+    const fresh=sub.filter(s=>s.traj&&!s.legacy), list=(fresh.length?fresh:sub).slice(0,12);
+    let best=list[0];
+    if(list.length>2){
+      const ps=list.map(RSL.prep), dist=list[0].type==="pose"?RSL.poseDist:RSL.dtw; let bs=1e18;
+      ps.forEach((a,i)=>{ let sum=0; ps.forEach((b,j)=>{ if(i!==j) sum+=dist(a,b); }); if(sum<bs){ bs=sum; best=list[i]; } });
+    }
+    return medoids[label]=best;
+  }
+
+  // ---- окно записей слова ----
+  const mgr={label:null,tiles:[],raf:null};
+  function openManager(label){
+    const list=samplesOf(label); if(!list.length){ closeManager(); return; }
+    const ro=!!list[0].base;      // слова базового словаря можно только смотреть
+    mgr.label=label; mgr.tiles=[]; $("#mTitle").textContent=`Записи слова «${label}» — ${list.length}`+(ro?" (базовый словарь)":"");
+    $("#mDelAll").style.display=$("#mMore").style.display=ro?"none":"";
+    const box=$("#mTiles"); box.innerHTML="";
+    list.forEach((s,i)=>{
+      const d=document.createElement("div"); d.className="tile";
+      d.innerHTML=`<canvas width="264" height="264"></canvas><div class="row"><span class="t">${i+1} · ${s.type==="pose"?"поза":"жест"}${s.legacy?" · старая":""}</span>${ro?"":`<button class="x" type="button" title="Удалить эту запись" aria-label="Удалить запись ${i+1}">✕</button>`}</div>`;
+      if(!ro) d.querySelector(".x").onclick=()=>{ removeSamples([s]); openManager(label); toast("Запись удалена","warn",8000,{label:"Вернуть",fn:()=>{ addSamples([s]).then(()=>{ if(mgr.label) openManager(label); }); }}); };
+      box.appendChild(d); mgr.tiles.push({c:d.querySelector("canvas").getContext("2d"),A:sampleFrames(s),pose:s.type==="pose"});
+    });
+    $("#modal").classList.add("show"); if(!mgr.raf) mgrTick();
+  }
+  function closeManager(){ mgr.label=null; $("#modal").classList.remove("show"); }
+  function mgrTick(){
+    if(!mgr.label){ mgr.raf=null; return; }
+    mgr.raf=requestAnimationFrame(mgrTick);
+    const p=(performance.now()%2000)/1500;      // 1,5 с движение + 0,5 с пауза
+    for(const t of mgr.tiles) drawSkel(t.c,264,264,t.A,t.pose?0:p,6);
+  }
+  $("#mClose").onclick=closeManager;
+  $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeManager(); });
+  $("#mDelAll").onclick=()=>{ if(mgr.label) deleteWord(mgr.label); };
+  $("#mMore").onclick=()=>{
+    const l=mgr.label; if(!l) return;
+    const pose=dataset.filter(x=>x.label===l).every(x=>x.type==="pose");
+    closeManager(); $("#labelInput").value=l; refreshCap(); startSeries(pose?"pose":"gesture");
+  };
+
+  // ================= «Показать»: текст -> жест =================
+  const avCanvas=$("#avatarCanvas"), avCtx=avCanvas.getContext("2d");
+  const av={queue:[],i:0,t0:0,loop:false,raf:null};
+  function avPlay(labels,loop){
+    av.queue=labels.map(l=>{ const s=medoid(l); return s?{label:l,A:sampleFrames(s),pose:s.type==="pose"}:null; }).filter(Boolean);
+    av.i=0; av.t0=performance.now(); av.loop=loop;
+    $("#avatarEmpty").style.display=av.queue.length?"none":"block";
+    if(!av.queue.length){ avCtx.clearRect(0,0,avCanvas.width,avCanvas.height); $("#avatarTitle").textContent="—"; return; }
+    if(!av.raf) avTick();
+  }
+  // длительность считается по времени, а не по кадрам: скорость не зависит от частоты монитора
+  function avTick(){
+    if(mode!=="avatar"||!av.queue.length){ av.raf=null; return; }
+    av.raf=requestAnimationFrame(avTick);
+    const it=av.queue[av.i], sp=S.avSpeed/100, D=(it.pose?900:1500)/sp, G=300/sp, now=performance.now(), el=now-av.t0;
+    const next=av.queue[av.i+1], blank=el>D&&next&&next.label===it.label;   // одинаковые буквы подряд разделяем пустым кадром
+    if(blank) avCtx.clearRect(0,0,avCanvas.width,avCanvas.height); else drawSkel(avCtx,avCanvas.width,avCanvas.height,it.A,it.pose?0:el/D,9);
+    $("#avatarTitle").textContent=it.label+(av.queue.length>1?`  (${av.i+1}/${av.queue.length})`:"");
+    if(el>=D+G){ if(next){ av.i++; av.t0=now; } else if(av.loop) av.t0=now; }
+  }
+  function playPhrase(text){
+    const plan=RSL.planText(text,allLabels()), el=$("#avatarPlan");
+    if(!plan.length){ el.innerHTML=""; avPlay([],false); return; }
+    el.innerHTML=plan.map(t=>{
+      if(t.items[0].kind==="sign") return `<b style="color:var(--accent2)">${esc(t.word)}</b>`;
+      return `${esc(t.word)} → <span class="muted">по буквам:</span> `+t.items.map(it=>it.kind==="letter"?esc(it.ch):`<span style="color:var(--danger)">${esc(it.ch)}?</span>`).join("·");
+    }).join(" &nbsp;·&nbsp; ")+(plan.some(t=>t.items[0].kind!=="sign")?`<br><span class="muted" style="font-size:12px">Зелёное — жест из словаря. Остальное показывается по буквам; красная буква с «?» ещё не записана.</span>`:"");
+    avPlay(plan.flatMap(t=>t.items.filter(it=>it.kind!=="missing").map(it=>it.label)),false);
+  }
+  function renderAvatarWords(){
+    const box=$("#avatarWords"), labels=allLabels(); box.innerHTML="";
+    if(!labels.length){ box.innerHTML=loaded?'<span class="muted" style="font-size:13px">словарь пуст — добавь жесты в «Базе»</span>':""; return; }
+    for(const l of labels){
+      const c=document.createElement("button"); c.className="chip"; c.type="button"; c.textContent=l;
+      c.onclick=()=>{ $("#avatarInput").value=l; $("#avatarPlan").innerHTML=""; avPlay([l],true); };
+      box.appendChild(c);
+    }
+  }
+  $("#avatarPlayBtn").onclick=()=>playPhrase($("#avatarInput").value);
+  $("#avatarInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.target.blur(); playPhrase($("#avatarInput").value); } });
+
+  // ================= направление перевода =================
+  // переводчик: «жест → текст» (камера) и «текст → жест» (показ рук); база жестов всегда в режиме записи
+  function switchMode(m){
+    if(m!=="teach") cancelSeries();
+    mode=m; seg.reset(); document.body.dataset.mode=m;
+    for(const k of ["Rec","Teach","Avatar"]) $("#mode"+k).classList.toggle("active",m===k.toLowerCase());
+    if(PAGE==="tr") $("#pgTitle").textContent=m==="avatar"?"Текст → жест":"Жест → текст";
+    if(camOn) stage.dataset.st="idle";
+    $("#cands").classList.remove("show"); idleText();
+    if(m==="teach") refreshCap();
+    if(m==="avatar"){ renderAvatarWords(); if(av.queue.length&&!av.raf){ av.t0=performance.now(); avTick(); } }
+    if(PAGE==="tr"){ if(m==="avatar"){ if(camOn) stopCamera(); } else if(!camOn) startCamera(); }   // камера нужна только для «жест → текст»
+  }
+  $("#swapBtn").onclick=()=>switchMode(mode==="rec"?"avatar":"rec");
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&mgr.label) closeManager(); });
+  window.addEventListener("pageshow",e=>{ if(e.persisted) location.reload(); });    // вернулись кнопкой «назад» — словарь мог измениться на другой странице
+
+
+  // ================= синхронизация словаря между устройствами (Supabase) =================
+  // Ключ ниже — публичный (publishable): он предназначен для браузера. Доступ к записям ограничен на сервере:
+  // каждый аккаунт видит и меняет только свои строки.
+  const SB_URL="https://zqexrajfiddhrpgmksoy.supabase.co", SB_KEY="sb_publishable_B9F9hd05Zjl2B_R-Wb-Edg_kKM1CmYq";
+  const SB_LOCAL="vendor/supabase/supabase.js", SB_CDN="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
+  const Sync={
+    client:null, user:null, busy:false, again:false, applying:false, timer:null, libP:null, last:null,
+    st:{user:null,lastPull:null,tombs:[]},     // чей словарь на устройстве, до какого момента забрали изменения, какие удаления ещё не отправлены
+    status(msg,kind){ const el=$("#syncStatus"); el.textContent=msg; el.style.color=kind==="bad"?"var(--danger)":kind==="warn"?"var(--warn)":""; },
+    render(){
+      const u=this.user; $("#syncOut").style.display=u?"none":""; $("#syncIn").style.display=u?"":"none";
+      if(u) $("#syncWho").textContent=u.email||"аккаунт"; else this.askNew(false);
+    },
+    lib(){
+      if(this.client) return Promise.resolve(this.client);
+      return this.libP||(this.libP=(window.supabase?Promise.resolve():loadScript(SB_LOCAL).catch(()=>loadScript(SB_CDN))).then(()=>{
+        this.client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rsl_sb_auth"}});
+        this.client.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{
+          this.setUser(session?session.user:null);
+          if(ev==="PASSWORD_RECOVERY"&&session){ this.askNew(true,"Ссылка из письма сработала. Придумай новый пароль и нажми «Сохранить пароль»."); this.reveal(); }
+        },0); });
+        return this.client;
+      }).catch(e=>{ this.libP=null; throw e; }));
+    },
+    async boot(){        // при запуске: если на этом устройстве уже входили в аккаунт — продолжаем синхронизацию
+      try{ const v=storeOK?await Store.metaGet("sync"):null; if(v&&Array.isArray(v.tombs)) this.st=v; }catch(e){}
+      this.render();
+      let had=false; try{ had=!!localStorage.getItem("rsl_sb_auth"); }catch(e){}
+      const hash=location.hash||"";      // сюда возвращает ссылка из письма для сброса пароля
+      if(/[#&]error(_code|_description)?=/.test(hash)){
+        try{ window.history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+        this.reveal(); this.status("Ссылка из письма устарела или уже использована. Нажми «Забыли пароль?» ещё раз и открой новое письмо.","bad");
+      }else if(/[#&]access_token=/.test(hash)) had=true;
+      if(had) this.lib().catch(()=>this.status("Нет связи с облаком — словарь работает на устройстве, синхронизация позже","warn"));
+    },
+    reveal(){ const el=$("#syncBox"); if(el&&PAGE==="base") setTimeout(()=>el.scrollIntoView({block:"start"}),0); },
+    saveSt(){ return storeOK?Store.metaSet("sync",this.st).catch(()=>{}):Promise.resolve(); },
+    setUser(u){
+      const was=this.user&&this.user.id; this.user=u; this.render();
+      if(!u){ this.status(""); return; }
+      if(u.id!==was) this.adopt();
+    },
+    async adopt(){       // первый вход на этом устройстве или смена аккаунта
+      const u=this.user; if(!u) return;
+      if(this.st.user!==u.id){
+        if(this.st.user&&dataset.length&&!confirm("На этом устройстве лежит словарь другого аккаунта. Объединить его со словарём этого аккаунта?")){ this.logout(); return; }
+        this.st={user:u.id,lastPull:null,tombs:[]}; dataset.forEach(s=>{ s.synced=false; });
+        if(storeOK) await Store.putMany(dataset).catch(()=>{});
+        await this.saveSt();
+      }
+      this.run();
+    },
+    added(list){
+      if(this.applying||!this.st.user) return;
+      const set=new Set(list.map(s=>s.h));
+      if(this.st.tombs.some(h=>set.has(h))){ this.st.tombs=this.st.tombs.filter(h=>!set.has(h)); this.saveSt(); }
+      this.soon();
+    },
+    removed(list){
+      if(this.applying||!this.st.user) return;
+      const hs=list.filter(s=>s.synced).map(s=>s.h);
+      if(hs.length){ this.st.tombs.push(...hs); this.saveSt(); }
+      this.soon();
+    },
+    soon(){ if(!this.user) return; clearTimeout(this.timer); this.timer=setTimeout(()=>this.run(),2500); },
+    async run(){
+      if(!this.user) return;
+      if(this.busy){ this.again=true; return; }
+      this.busy=true; this.status("Синхронизация…");
+      try{
+        const c=await this.lib(), uid=this.user.id, st=this.st;
+        if(st.user!==uid) throw new Error("словарь на устройстве привязан к другому аккаунту");
+        // 1) отправляем новые записи
+        const dirty=dataset.filter(s=>!s.synced);
+        for(let i=0;i<dirty.length;i+=40){
+          const part=dirty.slice(i,i+40);
+          const {error}=await c.from("rsl_samples").upsert(part.map(s=>({user_id:uid,hash:s.h,label:s.label,type:s.type,cat:(s.cat||"Моё").slice(0,60),legacy:!!s.legacy,data:RSL.pack(s),deleted:false})),{onConflict:"user_id,hash"});
+          if(error) throw error;
+          part.forEach(s=>{ s.synced=true; });
+          if(storeOK) await Store.putMany(part).catch(()=>{});
+        }
+        // 2) отправляем удаления
+        while(st.tombs.length){
+          const part=st.tombs.slice(0,100);
+          const {error}=await c.from("rsl_samples").update({deleted:true,data:""}).in("hash",part);
+          if(error) throw error;
+          st.tombs=st.tombs.slice(part.length); await this.saveSt();
+        }
+        // 3) забираем то, что изменилось на других устройствах
+        const since=st.lastPull, byH=new Map(dataset.map(s=>[s.h,s])), add=[], del=[]; let maxT=null;
+        for(let from=0;;from+=200){
+          let q=c.from("rsl_samples").select("hash,label,type,cat,legacy,data,deleted,updated_at").order("updated_at").order("hash").range(from,from+199);
+          if(since) q=q.gt("updated_at",since);
+          const {data,error}=await q; if(error) throw error;
+          for(const r of data){
+            const t=Date.parse(r.updated_at); if(maxT===null||t>maxT) maxT=t;
+            const cur=byH.get(r.hash);
+            if(r.deleted){ if(cur){ del.push(cur); byH.delete(r.hash); } continue; }
+            if(cur) continue;
+            const u=RSL.unpack(r.data); if(!u||typeof r.label!=="string"||!r.label) continue;
+            const smp={label:r.label.slice(0,60),type:r.type==="pose"?"pose":"gesture",cat:r.cat||"Моё",legacy:!!r.legacy,seq:u.seq,traj:u.traj,ts:Date.now(),synced:true};
+            smp.h=RSL.contentKey(smp); if(smp.h!==r.hash) continue;      // повреждённую запись не берём
+            add.push(smp); byH.set(smp.h,smp);
+          }
+          if(data.length<200) break;
+        }
+        this.applying=true;
+        try{ if(del.length) removeSamples(del); if(add.length) await addSamples(add); } finally{ this.applying=false; }
+        if(maxT!==null) st.lastPull=new Date(maxT-10000).toISOString();   // запас 10 с на записи, сохранённые в ту же секунду
+        await this.saveSt();
+        this.last=new Date();
+        this.status(`Синхронизировано в ${this.last.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})} · в облаке записей: ${dataset.length}`);
+        if(add.length||del.length) toast(`Синхронизация: получено записей ${add.length}`+(del.length?`, удалено ${del.length}`:""));
+      }catch(e){
+        console.warn("sync",e);
+        this.status(navigator.onLine===false?"Нет интернета — синхронизирую, когда появится связь":"Не удалось синхронизировать: "+this.msg(e),"bad");
+      }finally{ this.busy=false; if(this.again){ this.again=false; this.soon(); } }
+    },
+    msg(e){
+      const m=(e&&(e.message||e.msg))||String(e), c=e&&e.code;
+      if(c==="invalid_credentials"||/invalid login credentials/i.test(m)) return "неверная почта или пароль";
+      if(c==="email_not_confirmed"||/not confirmed/i.test(m)) return "почта ещё не подтверждена — открой письмо от Supabase, нажми ссылку в нём и войди снова";
+      if(c==="user_already_exists"||/already registered/i.test(m)) return "такой аккаунт уже есть — нажми «Войти»";
+      if(c==="over_email_send_rate_limit"||/rate limit/i.test(m)) return "слишком много попыток — подожди несколько минут";
+      if(c==="same_password"||/different from the old/i.test(m)) return "новый пароль совпадает со старым — значит, старый ты помнишь, это он и есть";
+      if(c==="reauthentication_needed"||c==="current_password_required"||/reauthentication/i.test(m)) return "нужен свежий вход — нажми «Выйти», потом «Забыли пароль?»";
+      if(c==="session_not_found"||c==="session_expired"||/session.*(missing|expired|not found)/i.test(m)) return "вход на этом устройстве устарел — нажми «Выйти», потом «Забыли пароль?»";
+      if(c==="weak_password"||/at least \d+ char/i.test(m)) return "пароль слишком короткий — нужно минимум 6 символов";
+      if(/failed to fetch|networkerror|load failed/i.test(m)) return "нет связи с сервером — проверь интернет";
+      return m;
+    },
+    creds(){
+      const email=$("#syncEmail").value.trim(), password=$("#syncPass").value;
+      if(!/^\S+@\S+\.\S+$/.test(email)){ this.status("Впиши почту","bad"); return null; }
+      if(password.length<6){ this.status("Пароль — минимум 6 символов","bad"); return null; }
+      return {email,password};
+    },
+    async login(){
+      const cr=this.creds(); if(!cr) return;
+      this.status("Вхожу…");
+      try{ const c=await this.lib(), {error}=await c.auth.signInWithPassword(cr); if(error) throw error; $("#syncPass").value=""; }
+      catch(e){ this.status("Не удалось войти: "+this.msg(e),"bad"); }
+    },
+    async signup(){
+      const cr=this.creds(); if(!cr) return;
+      this.status("Создаю аккаунт…");
+      try{
+        const c=await this.lib(), {data,error}=await c.auth.signUp(Object.assign({options:{emailRedirectTo:location.origin+location.pathname}},cr)); if(error) throw error;
+        if(data.session){ $("#syncPass").value=""; return; }
+        if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){ this.status("Такой аккаунт уже есть — нажми «Войти»","warn"); return; }
+        this.status("Аккаунт создан. На почту отправлено письмо: открой его и нажми ссылку подтверждения. Потом вернись сюда и нажми «Войти».","warn");
+      }catch(e){ this.status("Не удалось создать аккаунт: "+this.msg(e),"bad"); }
+    },
+    async forgot(){      // письмо со ссылкой: ссылка возвращает на эту же страницу, и приложение спрашивает новый пароль
+      const email=$("#syncEmail").value.trim();
+      if(!/^\S+@\S+\.\S+$/.test(email)){ this.status("Впиши почту, на которую создан аккаунт, и нажми «Забыли пароль?» ещё раз","bad"); $("#syncEmail").focus(); return; }
+      this.status("Отправляю письмо…");
+      try{
+        const c=await this.lib(), {error}=await c.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) throw error;
+        this.status("Письмо отправлено на "+email+" (если такой аккаунт есть). Открой его на этом же устройстве и нажми ссылку — приложение попросит новый пароль. Письмо идёт до пары минут; загляни в «Спам».","warn");
+      }catch(e){ this.status("Не удалось отправить письмо: "+this.msg(e),"bad"); }
+    },
+    askNew(on,msg){     // подсказка живёт рядом с полем: строку состояния ниже перезаписывает синхронизация
+      $("#syncNewBox").style.display=on?"":"none"; $("#syncNewPass").value=""; this.newHint(msg||"Новый пароль заменит старый на всех устройствах.");
+      if(on) setTimeout(()=>$("#syncNewPass").focus(),0);
+    },
+    newHint(msg,bad){ const el=$("#syncNewHint"); el.textContent=msg; el.style.color=bad?"var(--danger)":""; },
+    async saveNew(){
+      const password=$("#syncNewPass").value;
+      if(password.length<6){ this.newHint("Пароль — минимум 6 символов","bad"); return; }
+      this.newHint("Сохраняю пароль…");
+      try{
+        const c=await this.lib(), {error}=await c.auth.updateUser({password}); if(error) throw error;
+        this.askNew(false); this.status("Пароль изменён. На других устройствах входи уже с новым."); toast("Пароль изменён");
+      }catch(e){ this.newHint("Не удалось сменить пароль: "+this.msg(e),"bad"); }
+    },
+    async logout(){ try{ const c=await this.lib(); await c.auth.signOut(); }catch(e){} this.setUser(null); }
+  };
+  $("#syncForm").addEventListener("submit",e=>{ e.preventDefault(); Sync.login(); });
+  $("#syncSignup").onclick=()=>Sync.signup();
+  $("#syncForgot").onclick=()=>Sync.forgot();
+  $("#syncPassBtn").onclick=()=>Sync.askNew($("#syncNewBox").style.display==="none");
+  $("#syncNewCancel").onclick=()=>Sync.askNew(false);
+  $("#syncNewForm").addEventListener("submit",e=>{ e.preventDefault(); Sync.saveNew(); });
+  $("#syncNow").onclick=()=>Sync.run();
+  $("#syncOutBtn").onclick=()=>Sync.logout();
+  window.addEventListener("online",()=>Sync.soon());
+  setInterval(()=>{ if(Sync.user&&document.visibilityState==="visible") Sync.run(); },60000);   // подхватываем изменения с других устройств
+
+
+  // ================= видеомодель Slovo: 1000 слов без своих записей =================
+  // Работает, только если рядом со страницей лежит файл модели mvit32-2.onnx (141 МБ). Модель смотрит на всё видео
+  // (лицо, корпус, руки): каждый второй кадр, 32 кадра подряд ≈ 2 секунды -> одно слово или «жеста нет».
+  const VM_WORKER=`
+    let session=null, ep="", base="", model="";
+    async function make(gpu){
+      const buf=await (await fetch(base+model)).arrayBuffer();
+      session=await ort.InferenceSession.create(buf,{executionProviders:[gpu?"webgpu":"wasm"]}); ep=gpu?"WebGPU":"процессор";
+    }
+    const why=e=>String((e&&e.message)||e).slice(0,300);
+    self.onmessage=async e=>{ const m=e.data;
+      try{
+        if(m.type==="init"){
+          importScripts(m.base+"vendor/onnxruntime/ort.webgpu.min.js");
+          ort.env.wasm.wasmPaths=m.base+"vendor/onnxruntime/";
+          ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(8,navigator.hardwareConcurrency||4):1;
+          base=m.base; model=m.model; let note="";
+          if(navigator.gpu&&!m.cpu){ try{ await make(true); }catch(err){ note=why(err); session=null; } } else note="в этом браузере нет WebGPU";
+          if(!session) await make(false);
+          postMessage({type:"ready",ep,note});
+        } else if(m.type==="run"){
+          const t0=performance.now(), feed=()=>({[session.inputNames[0]]:new ort.Tensor("float32",m.data,[1,1,3,m.n,224,224])});
+          let out;
+          try{ out=await session.run(feed()); }
+          catch(err){                       // видеокарта не справилась с какой-то операцией — пересчитываем на процессоре
+            if(ep!=="WebGPU") throw err;
+            const note=why(err); await make(false); postMessage({type:"fallback",note}); out=await session.run(feed());
+          }
+          const lg=out[session.outputNames[0]].data; let mx=-1e30, mn=1e30, tot=0; for(let i=0;i<lg.length;i++){ if(lg[i]>mx) mx=lg[i]; if(lg[i]<mn) mn=lg[i]; tot+=lg[i]; }
+          let p=lg, sum=1;
+          if(mn<0||Math.abs(tot-1)>0.01){ sum=0; p=new Float32Array(lg.length); for(let i=0;i<lg.length;i++){ p[i]=Math.exp(lg[i]-mx); sum+=p[i]; } }   // модель Slovo уже отдаёт вероятности; на случай «сырых» чисел считаем их сами
+          const top=Array.from(p,(v,i)=>[i,v/sum]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+          postMessage({type:"result",top,ms:performance.now()-t0});
+        }
+      }catch(err){ postMessage({type:"error",msg:why(err)}); }
+    };`;
+  const VM={
+    files:["mvit32-2-webgpu.onnx","mvit32-2.onnx"], file:"", N:32, SZ:224, STEP:1000/15, MEAN:[123.675,116.28,103.53], STD:[58.395,57.12,57.375],
+    have:false, worker:null, ready:false, busy:false, classes:null, frames:[], fresh:0, timer:null, cv:null, last:"", lastAt:0, ms:0, ep:"",
+    status(msg,kind){ const el=$("#vmStatus"); el.textContent=msg; el.style.color=kind==="bad"?"var(--danger)":kind==="warn"?"var(--warn)":""; },
+    async detect(){            // есть ли файл модели рядом со страницей
+      this.have=false;
+      for(const f of this.files){
+        try{ const r=await fetch(f,{method:"HEAD"}); if(r.ok&&!/text\/html/.test(r.headers.get("content-type")||"")){ this.have=true; this.file=f; break; } }catch(e){}
+      }
+      $("#vmBox").style.display=$("#vmCredit").style.display=this.have?"":"none";
+      if(this.have) this.toggle();
+    },
+    toggle(){                  // включена в настройках и камера работает -> запускаем
+      if(!this.have) return;
+      if(S.video&&!this.worker) this.start();
+      const run=S.video&&camOn;
+      if(run&&!this.timer) this.timer=setInterval(()=>this.grab(video),this.STEP);
+      if(!run&&this.timer){ clearInterval(this.timer); this.timer=null; this.frames.length=0; this.fresh=0; }
+      if(!S.video) this.status("Выключена");
+      else if(this.ready) this.status(camOn?`Работает (${this.ep})`+(this.ms?`, одно окно — ${(this.ms/1000).toFixed(1)} с`:""):`Готова (${this.ep}) — включи камеру`);
+    },
+    async start(){
+      this.status("Загружаю модель (141 МБ) — в первый раз до минуты…");
+      try{
+        if(!this.classes) this.classes=await (await fetch("vendor/slovo/classes.json")).json();
+        this.worker=new Worker(URL.createObjectURL(new Blob([VM_WORKER],{type:"text/javascript"})));
+        this.worker.onmessage=e=>this.onMsg(e.data);
+        this.worker.onerror=e=>this.fail(e.message||"ошибка запуска");
+        this.worker.postMessage({type:"init",base:new URL(".",location.href).href,model:this.file,cpu:!!window.__vmCpu});
+      }catch(e){ this.fail(e.message||String(e)); }
+    },
+    fail(msg){ console.error("video model",msg); this.status("Не удалось запустить видеомодель: "+msg,"bad"); if(this.worker){ this.worker.terminate(); this.worker=null; } this.ready=false; this.busy=false; },
+    // один кадр -> 224×224 с полями (как у авторов модели), нормировка, порядок «канал, строка, столбец»
+    grab(src){
+      if(!this.ready) return;
+      const W=src.videoWidth||src.naturalWidth||src.width, H=src.videoHeight||src.naturalHeight||src.height; if(!W||!H) return;
+      const Z=this.SZ, cv=this.cv||(this.cv=Object.assign(document.createElement("canvas"),{width:Z,height:Z})), g=cv.getContext("2d",{willReadFrequently:true});
+      const r=Math.min(Z/W,Z/H), w=Math.round(W*r), h=Math.round(H*r);
+      g.fillStyle="rgb(114,114,114)"; g.fillRect(0,0,Z,Z); g.drawImage(src,Math.round((Z-w)/2),Math.round((Z-h)/2),w,h);
+      const px=g.getImageData(0,0,Z,Z).data, f=new Float32Array(3*Z*Z), n=Z*Z;
+      for(let i=0;i<n;i++){ f[i]=(px[i*4]-this.MEAN[0])/this.STD[0]; f[n+i]=(px[i*4+1]-this.MEAN[1])/this.STD[1]; f[2*n+i]=(px[i*4+2]-this.MEAN[2])/this.STD[2]; }
+      this.frames.push(f); if(this.frames.length>this.N) this.frames.shift(); this.fresh++;
+      if(this.frames.length===this.N&&this.fresh>=this.N&&!this.busy) this.send();
+    },
+    send(){
+      const Z=this.SZ*this.SZ, N=this.N, data=new Float32Array(3*N*Z);
+      for(let t=0;t<N;t++){ const f=this.frames[t]; for(let c=0;c<3;c++) data.set(f.subarray(c*Z,(c+1)*Z),c*N*Z+t*Z); }
+      this.busy=true; this.fresh=0; this.worker.postMessage({type:"run",data,n:N},[data.buffer]);
+    },
+    onMsg(m){
+      if(m.type==="error"){ this.fail(m.msg); return; }
+      const cpuMsg=note=>"Видеокарта (WebGPU) не используется — модель считает на процессоре, одно окно займёт 10–20 секунд."+(note?" Причина: "+note:"");
+      if(m.type==="ready"){ this.ready=true; this.ep=m.ep; this.note=m.note||""; this.toggle(); if(m.ep!=="WebGPU") this.status(cpuMsg(this.note),"warn"); return; }
+      if(m.type==="fallback"){ this.ep="процессор"; this.note=m.note||""; this.status(cpuMsg(this.note),"warn"); return; }
+      this.busy=false; this.ms=m.ms;
+      const top=m.top.map(([i,p])=>({label:i===1000?"нет жеста":this.classes[i],sim:p,idx:i})), best=top[0], now=performance.now();
+      this.status(`Работает (${this.ep}), одно окно — ${(m.ms/1000).toFixed(1)} с`+(m.ms>3000?". Это медленно: слова будут появляться с задержкой":"")+(this.ep!=="WebGPU"&&this.note?". Видеокарта не используется: "+this.note:""),m.ms>3000?"warn":"");
+      if(mode!=="rec"||!camOn||!S.video) return;
+      const good=best.idx!==1000&&best.sim>=S.vconf/100;
+      if(typeof this.onResult==="function") this.onResult(top,m.ms);
+      if(!good) return;
+      if(now-ownAt<2500) return;                                   // это слово только что распознал свой словарь
+      if(best.label===this.last&&now-this.lastAt<6000) return;     // тот же жест всё ещё в кадре
+      this.last=best.label; this.lastAt=now;
+      addLabel(best.label); showCands({top,label:best.label},true);
+      $("#predBox").classList.remove("empty"); predIdle.style.display="none"; predLabel.style.display="inline"; predLabel.textContent=best.label; predConf.textContent="видеомодель, "+Math.round(best.sim*100)+"%";
+      setStage("ok",900);
+    }
+  };
+
+  // на хостинге (не на localhost) включаем работу без сети
+  const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if("serviceWorker" in navigator&&!local&&window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+  renderSentence(); renderAll(); switchMode(mode);
+  init();
+  window.__rsl={get dataset(){ return dataset; },get base(){ return baseSet; },get tokens(){ return tokens; },get mode(){ return mode; },get camOn(){ return camOn; },get hands(){ return nHands; },page:PAGE,S,seg,Sync,VM};   // для отладки из консоли
+})();
+</script>
+</body>
+</html>

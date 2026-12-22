@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Жесты" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🤟%3C/text%3E%3C/svg%3E" />
-<title>RSL-переводчик — жестовый язык в текст и голос</title>
+<title>Переводчик жестового языка</title>
 <style>
   :root{
     --bg:#0f1220; --panel:#181c2e; --panel2:#20253b; --line:#2c3350;
@@ -20,10 +20,9 @@
   }
   *{box-sizing:border-box}
   body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text)}
-  header{padding:14px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; flex-wrap:wrap}
-  header h1{font-size:18px; margin:0; font-weight:650}
-  header .sub{color:var(--muted); font-size:13px}
-  header #talkBtn{margin-left:auto}
+  header{padding:10px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px}
+  header h1{font-size:18px; margin:0; font-weight:650; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  [data-page=tr] .base-only, [data-page=base] .tr-only{display:none !important}
   .wrap{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr); gap:16px; padding:16px 20px; align-items:start}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px}
 
@@ -48,7 +47,11 @@
   .pred .conf{color:var(--muted); font-size:13px}
   .pred .idle{color:var(--muted); font-size:14px}
   .pred.empty{display:none}
-  body.cam-on #startBtn, body:not(.cam-on) #stopBtn{display:none}
+  .pred{right:auto; max-width:calc(100% - 82px)}
+  body.cam-on #startBtn, body.cam-wait #startBtn, body:not(.cam-on) #stopBtn{display:none}
+  #startBtn{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; font-size:17px; padding:14px 22px; white-space:nowrap}
+  .flip{position:absolute; right:12px; bottom:12px; z-index:6; width:48px; height:48px; min-height:0; padding:0; border-radius:50%; background:rgba(0,0,0,.6); font-size:20px}
+  .badge.fade{animation:bfade .5s 1.8s forwards} @keyframes bfade{to{opacity:0; visibility:hidden}}
   /* три лучших варианта */
   .cands{position:absolute; right:12px; top:12px; z-index:5; display:none; flex-direction:column; gap:7px; min-width:180px; max-width:60%; background:rgba(0,0,0,.66); padding:10px 12px; border-radius:12px; backdrop-filter:blur(4px); font-size:13.5px}
   .cands.show{display:flex}
@@ -69,7 +72,10 @@
   .row + .row{margin-top:10px}
   .stagecard > .row{margin-top:12px}
   button{background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:9px 13px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer; transition:border-color .15s, background .15s}
-  button:hover{border-color:var(--accent)}
+  a.btn{display:inline-flex; align-items:center; justify-content:center; background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:9px 13px; border-radius:10px; font-size:14px; text-decoration:none; white-space:nowrap}
+  a.btn.primary{background:var(--accent); border-color:var(--accent); color:#0a0f22; font-weight:650}
+  a.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  button:hover, a.btn:hover{border-color:var(--accent)}
   button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   button.primary{background:var(--accent); border-color:var(--accent); color:#0a0f22; font-weight:650}
   button.good{background:var(--accent2); border-color:var(--accent2); color:#06231a; font-weight:650}
@@ -80,9 +86,6 @@
   input[type=text], input[type=email], input[type=password], select{background:#10131f; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 11px; font:inherit; font-size:14px}
   input[type=text], input[type=email], input[type=password]{min-width:140px; flex:1}
   input[type=range]{accent-color:var(--accent); flex:1; min-width:120px}
-  .tabs{display:flex; gap:6px; background:#10131f; padding:5px; border-radius:12px; margin-bottom:14px}
-  .tabs button{flex:1; border:none; background:transparent}
-  .tabs button.active{background:var(--accent); color:#0a0f22; font-weight:650}
   h3{margin:2px 0 10px; font-size:13px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px}
   .hint{color:var(--muted); font-size:13px; line-height:1.55}
   .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
@@ -90,8 +93,15 @@
   button.chip{cursor:pointer}
   .chip b{color:var(--accent2)} .chip .t{font-size:11px; color:var(--muted)}
   .chip .x{background:none; border:0; padding:0 2px; color:var(--danger); font-weight:700; opacity:.75; min-height:0} .chip .x:hover{opacity:1}
-  .sentence{min-height:64px; background:#10131f; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; font-size:24px; word-break:break-word; margin-top:12px}
-  .sentence:empty::before{content:"Здесь появятся распознанные слова…"; color:var(--muted); font-size:14px}
+  .sentence{min-height:2.7em; max-height:30vh; overflow:auto; background:#10131f; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; font-size:clamp(24px,4.4vw,40px); font-weight:650; line-height:1.2; word-break:break-word}
+  .sentence:empty::before{content:"Покажи жест — здесь появится текст"; color:var(--muted); font-size:15px; font-weight:400}
+  .acts{margin-top:10px; flex-wrap:nowrap} .acts button{flex:1 1 0; min-width:0; min-height:52px; padding:9px 6px; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .acts #spaceBtn{flex:0 0 56px}
+  .empty{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding:12px 14px; border:1px solid var(--warn); border-radius:12px; font-size:15px}
+  .avbox{position:relative; background:#10131f; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:1/1}
+  .avbox canvas{width:100%; height:100%; display:block; object-fit:contain}
+  .chips.scroll{flex-wrap:nowrap; overflow-x:auto; margin-top:0; padding-bottom:4px; scrollbar-width:thin} .chips.scroll .chip{white-space:nowrap; flex:none}
+  .panel h3:not(:first-child){margin-top:22px}
   .muted{color:var(--muted)} .mode{display:none} .mode.active{display:block}
   .pill{font-size:11px; padding:2px 8px; border-radius:20px; background:var(--panel2); border:1px solid var(--line); color:var(--muted)}
   .countbig{font-size:13px; color:var(--accent2); font-weight:650}
@@ -100,28 +110,15 @@
   .check{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px} .check input{width:18px; height:18px; accent-color:var(--accent)}
   details.settings{margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#141829}
   details.settings summary{cursor:pointer; font-size:14px; font-weight:600}
-  .hist{display:flex; flex-direction:column; gap:6px}
-  .hist .it{display:flex; align-items:center; gap:8px; background:#10131f; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:15px}
-  .hist .it span{flex:1; word-break:break-word} .hist .it time{color:var(--muted); font-size:11px}
-  .hist .it button{padding:4px 8px; min-height:0}
-  footer{padding:8px 20px 24px; color:var(--muted); font-size:12.5px; line-height:1.6}
   .barwrap{height:6px; background:#10131f; border-radius:6px; overflow:hidden; margin-top:8px}
   .bar{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .15s}
-
-  /* --- первый запуск --- */
-  .onboard{margin:16px 20px 0; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-  .steps{display:flex; gap:10px; flex-wrap:wrap; list-style:none; margin:0; padding:0; flex:1}
-  .steps li{display:flex; align-items:center; gap:8px; font-size:14px; background:#10131f; border:1px solid var(--line); border-radius:20px; padding:6px 12px 6px 6px}
-  .steps .n{width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:var(--panel2); font-size:12px; font-weight:700}
-  .steps li.done{color:var(--muted)} .steps li.done .n{background:var(--accent2); color:#06231a}
-  .steps li.now{border-color:var(--accent)}
 
   /* --- уведомления --- */
   .toast{position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); z-index:90; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(92vw,580px); padding:12px 16px; border-radius:12px; background:#0b0e1a; border:1px solid var(--line); font-size:15px; line-height:1.4; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 8px 30px rgba(0,0,0,.5)}
   .toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto}
   .toast.ok{border-color:var(--accent2)} .toast.warn{border-color:var(--warn)} .toast.bad{border-color:var(--danger)}
   .toast button{padding:5px 10px; min-height:0; white-space:nowrap}
-  body.talk .toast{bottom:auto; top:58px}
+  [data-page=tr] .toast{bottom:auto; top:58px}
 
   /* --- окно записей слова --- */
   .modal{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; background:rgba(5,7,15,.7); padding:14px}
@@ -133,57 +130,47 @@
   .tile .row{justify-content:space-between; flex-wrap:nowrap} .tile .t{font-size:11px; color:var(--muted)}
   .tile .x{padding:2px 8px; min-height:0; color:var(--danger); border-color:transparent; background:none}
 
-  /* --- режим разговора: видео и текст на весь экран --- */
-  .talkbar{display:none}
-  body.talk{overflow:hidden}
-  body.talk header, body.talk .panel, body.talk footer, body.talk .onboard, body.talk .stagecard > .row, body.talk .meter, body.talk .pred{display:none}
-  body.talk .wrap{display:block; padding:0}
-  body.talk .stagecard{padding:0; border:0}
-  body.talk .stage{position:fixed; inset:0; z-index:50; border-radius:0; aspect-ratio:auto; height:auto}
-  body.talk .stage canvas{object-fit:contain; object-position:center top}
-  body.talk .talkbar{display:flex; flex-direction:column; gap:10px; position:absolute; left:0; right:0; bottom:0; z-index:8; padding:40px 18px calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(transparent,rgba(0,0,0,.88) 34%)}
-  .talkhist{color:var(--muted); font-size:clamp(15px,2.4vw,22px); line-height:1.35}
-  .talktext{font-size:clamp(30px,6.5vw,68px); font-weight:700; line-height:1.15; min-height:1.2em; word-break:break-word; text-shadow:0 2px 12px #000}
-  .talktext:empty::before{content:"Покажи жест…"; color:var(--muted); font-weight:400}
-  body.talk .talkbar button{font-size:16px; padding:12px 16px}
-
   /* --- телефон: видео закреплено сверху, кнопки крупнее --- */
   @media (max-width:900px){
     .wrap{grid-template-columns:1fr; padding:10px; gap:10px}
     .stagecard{position:sticky; top:0; z-index:20; padding:8px; border-radius:0 0 14px 14px; margin:-10px -10px 0; border-top:0}
     .stage{aspect-ratio:auto; height:34vh}
     .stage canvas{object-fit:contain}
-    button{min-height:44px; padding:10px 14px; font-size:15px}
+    button, a.btn{min-height:44px; padding:10px 14px; font-size:15px}
     input[type=text], input[type=email], input[type=password], select{min-height:44px; font-size:16px}
-    .pill, header .sub{display:none}
-    header{padding:8px 12px; flex-wrap:nowrap} header h1{font-size:16px; white-space:nowrap}
-    header #talkBtn{font-size:14px; padding:8px 10px; white-space:nowrap}
+    header{padding:8px 10px} header h1{font-size:17px}
     .stagecard > .row{margin-top:8px}
-    .tabs button{font-size:14px; padding:10px 2px; white-space:nowrap}
-    .onboard{margin:10px 10px 0}
     .slider{flex-wrap:wrap} .slider label{min-width:0; flex:1 0 100%}
     .countdown .num{font-size:84px}
+    .acts button{font-size:15px}
     .pred b{font-size:22px} .pred{min-height:44px; padding:8px 12px}
   }
+  /* --- база: пока камера выключена, её окно не занимает место — кнопка «Записать» включает камеру сама --- */
+  body[data-page=base]:not(.cam-on):not(.cam-wait) .stagecard{display:none}
+  body[data-page=base]:not(.cam-on):not(.cam-wait) .wrap{grid-template-columns:minmax(0,760px); justify-content:center}
+  /* --- переводчик: один экран без прокрутки — камера (или показ жеста) и текст --- */
+  body[data-page=tr]{height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden}
+  body[data-page=tr] .wrap{flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:10px; width:100%; max-width:1000px; margin:0 auto}
+  body[data-page=tr] .stagecard{flex:1; min-height:0; display:flex; flex-direction:column; position:static; margin:0; padding:0; border:0; background:none}
+  body[data-page=tr] .stage{flex:1; min-height:0; aspect-ratio:auto; height:auto}
+  body[data-page=tr] .stage canvas{object-fit:contain}
+  body[data-page=tr] .panel{flex:none; padding:10px}
+  body[data-page=tr] #swapBtn{font-size:20px; line-height:1; padding:8px 16px}
+  body[data-page=tr][data-mode=avatar] .stagecard{display:none}
+  body[data-page=tr][data-mode=avatar] .panel{flex:1; min-height:0; display:flex; flex-direction:column}
+  body[data-page=tr] #modeAvatar.active{display:flex; flex-direction:column; gap:10px; flex:1; min-height:0}
+  body[data-page=tr] .avbox{flex:1; min-height:0; aspect-ratio:auto}
+  body[data-page=tr] #avatarPlayBtn{font-size:18px; padding:9px 20px}
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
 </style>
 </head>
-<body>
+<body data-page="tr" data-mode="rec">
 <header>
-  <h1>🤟 RSL-переводчик</h1>
-  <span class="sub">русский жестовый язык → текст и голос · обучаемый · словарь на устройстве, синхронизация по желанию</span>
-  <button class="primary" id="talkBtn">💬 Режим разговора</button>
+  <h1 id="pgTitle">Жест → текст</h1>
+  <button class="primary tr-only" id="swapBtn" type="button" aria-label="Сменить направление перевода" title="Сменить направление перевода">⇄</button>
+  <a class="btn tr-only" id="toBase" href="rsl-baza.html">📚 База</a>
+  <a class="btn primary base-only" id="toTr" href="rsl-baza.html">← Переводчик</a>
 </header>
-
-<section class="card onboard" id="onboard" style="display:none">
-  <b>С чего начать</b>
-  <ol class="steps">
-    <li id="ob1"><span class="n">1</span> Включи камеру</li>
-    <li id="ob2"><span class="n">2</span> Запиши 3 жеста во вкладке «Обучение» <span class="muted" id="ob2n"></span></li>
-    <li id="ob3"><span class="n">3</span> Открой «Перевод» и покажи жест</li>
-  </ol>
-  <button class="ghost" id="obHide">Скрыть</button>
-</section>
 
 <div class="wrap">
   <div class="card stagecard">
@@ -194,169 +181,148 @@
       <div class="cands" id="cands" aria-live="off"></div>
       <div class="recdot" id="recDot"><span class="d"></span><span id="recText">запись</span></div>
       <div class="countdown" id="countdown"><span class="num" id="cdNum">3</span><span class="lbl" id="cdLbl">приготовься…</span></div>
-      <div class="pred" id="predBox"><span class="idle" id="predIdle">Включи камеру, чтобы начать</span><b id="predLabel" style="display:none"></b><span class="conf" id="predConf"></span></div>
-      <div class="talkbar" id="talkBar">
-        <div class="talkhist" id="talkHist"></div>
-        <div class="talktext" id="talkText" aria-live="polite"></div>
-        <div class="row">
-          <button id="tSpeak">🔊 Озвучить</button>
-          <button id="tBack">⌫ Стереть</button>
-          <button id="tNew" class="good">✓ Новая фраза</button>
-          <button id="tExit" class="ghost" style="margin-left:auto">✕ Выйти</button>
-        </div>
-      </div>
+      <div class="pred" id="predBox"><span class="idle" id="predIdle"></span><b id="predLabel" style="display:none"></b><span class="conf" id="predConf"></span></div>
+      <button class="primary" id="startBtn" type="button">▶ Включить камеру</button>
+      <button class="flip" id="flipBtn" type="button" style="display:none" aria-label="Другая камера" title="Другая камера">🔄</button>
     </div>
-    <div class="meter" title="Шкала движения руки. Отметки — пороги «покой» и «начало жеста»"><div class="fill" id="mFill"></div><i id="mStill" style="left:-10px"></i><i id="mStart" style="left:-10px"></i></div>
-    <div class="row">
-      <button class="primary" id="startBtn">▶ Включить камеру</button>
-      <button id="stopBtn" disabled>■ Стоп</button>
-      <button id="flipBtn" class="ghost" style="display:none">🔄 Другая камера</button>
-      <span class="pill" id="handsPill">руки: 0</span>
-      <span class="pill" id="motionPill">движение: —</span>
-    </div>
+    <div class="meter base-only" title="Шкала движения руки. Отметки — пороги «покой» и «начало жеста»"><div class="fill" id="mFill"></div><i id="mStill" style="left:-10px"></i><i id="mStart" style="left:-10px"></i></div>
+    <div class="row base-only"><button id="stopBtn" class="ghost" type="button" disabled>■ Выключить камеру</button></div>
   </div>
 
   <div class="card panel">
-    <div class="tabs" role="tablist">
-      <button id="tabRec" class="active" role="tab">💬 Перевод</button>
-      <button id="tabTeach" role="tab">🎓 Обучение</button>
-      <button id="tabAvatar" role="tab">🧑‍🏫 Показать</button>
-    </div>
-
-    <!-- ПЕРЕВОД -->
-    <div id="modeRec" class="mode active">
-      <h3>Перевод: жест → текст</h3>
-      <div class="hint">Показывай выученные жесты с короткой паузой между ними. Рамка видео: <b style="color:var(--warn)">жёлтая</b> — записываю жест, <b style="color:var(--accent2)">зелёная</b> — распознал, <b style="color:var(--danger)">красная</b> — не понял. Буквы дактиля: задержи руку неподвижно — буквы сами складываются в слово.</div>
+    <!-- ПЕРЕВОДЧИК: жест → текст -->
+    <div id="modeRec" class="mode">
       <div class="sentence" id="sentence" aria-live="polite"></div>
-      <div class="row" style="margin-top:10px">
-        <button id="speakBtn">🔊 Озвучить</button>
-        <button id="backBtn">⌫ Стереть</button>
-        <button id="spaceBtn" title="Закончить слово из букв">␣ Пробел</button>
-        <button id="copyBtn" class="ghost">📋 Копировать</button>
-        <button id="newBtn" class="good">✓ Новая фраза</button>
+      <div class="empty" id="emptyHint" style="display:none"><span>В словаре пока нет жестов — переводить нечего.</span><a class="btn primary" href="rsl-baza.html">＋ Добавить жесты</a></div>
+      <div class="row acts">
+        <button id="speakBtn" type="button">🔊 Озвучить</button>
+        <button id="backBtn" type="button">⌫ Слово</button>
+        <button id="spaceBtn" type="button" style="display:none" title="Пробел: закончить слово из букв" aria-label="Пробел: закончить слово из букв">␣</button>
+        <button id="newBtn" type="button">✕ Стереть</button>
       </div>
-
-      <details class="settings" id="settings">
-        <summary>⚙ Настройки распознавания</summary>
-        <div class="slider"><label for="s_conf">Порог уверенности</label><input type="range" id="s_conf" data-key="conf" min="40" max="90"><span class="val"></span></div>
-        <div class="slider"><label for="s_strict">Строгость к незнакомым движениям</label><input type="range" id="s_strict" data-key="strict" min="60" max="160" step="5"><span class="val"></span></div>
-        <div class="slider"><label for="s_pause">Пауза между жестами</label><input type="range" id="s_pause" data-key="pause" min="200" max="800" step="10"><span class="val"></span></div>
-        <div class="slider"><label for="s_sens">Чувствительность к движению</label><input type="range" id="s_sens" data-key="sens" min="50" max="200" step="5"><span class="val"></span></div>
-        <div class="slider"><label for="s_hold">Удержание позы (буквы)</label><input type="range" id="s_hold" data-key="hold" min="300" max="1200" step="50"><span class="val"></span></div>
-        <label class="check"><input type="checkbox" data-key="poses"> Распознавать неподвижные позы (буквы дактиля)</label>
-        <label class="check"><input type="checkbox" data-key="autoSpeak"> Автоозвучка: произносить каждое распознанное слово</label>
-        <label class="check"><input type="checkbox" data-key="beeps"> Звуковые сигналы при записи</label>
-        <label class="check"><input type="checkbox" data-key="lite"> Лёгкая модель рук (быстрее на телефоне, чуть менее точно)</label>
-        <label class="check"><input type="checkbox" data-key="lefty"> Показываю жесты левой рукой (левша). Включи до записи своих жестов</label>
-        <div class="row" style="margin-top:12px"><button id="resetBtn" class="ghost">Сбросить настройки</button></div>
-      </details>
-
-      <details class="settings" id="vmBox" style="display:none">
-        <summary>🎞 Видеомодель Slovo: 1000 слов без своих записей</summary>
-        <div class="hint" style="margin-top:8px">Готовая нейросеть авторов набора Slovo. Смотрит на всё видео, раз в ~2 секунды выдаёт одно слово. Встань так, чтобы в кадре были лицо, плечи и руки. Тяжёлая: нужна видеокарта, на слабом компьютере будет запаздывать. Свой словарь продолжает работать и имеет приоритет.</div>
-        <label class="check"><input type="checkbox" data-key="video"> Включить видеомодель</label>
-        <div class="slider"><label for="s_vconf">Принимать слово от</label><input type="range" id="s_vconf" data-key="vconf" min="15" max="90" step="5"><span class="val"></span></div>
-        <div class="hint" id="vmStatus" style="margin-top:8px" aria-live="polite"></div>
-      </details>
-
-      <h3 style="margin-top:18px">История фраз</h3>
-      <div class="hist" id="history"><span class="muted" style="font-size:13px">пока пусто — нажми «Новая фраза», чтобы отложить текущую сюда</span></div>
-      <div class="row" id="histRow" style="display:none"><button id="histClear" class="ghost">Очистить историю</button></div>
     </div>
 
-    <!-- ОБУЧЕНИЕ -->
+    <!-- ПЕРЕВОДЧИК: текст → жест -->
+    <div id="modeAvatar" class="mode">
+      <div class="avbox">
+        <canvas id="avatarCanvas" width="760" height="760"></canvas>
+        <div class="badge" id="avatarTitle">—</div>
+        <div class="badge" id="avatarEmpty" style="top:auto;bottom:12px;display:none">в словаре нет такого жеста</div>
+      </div>
+      <div class="chips scroll" id="avatarWords"></div>
+      <div class="row">
+        <input type="text" id="avatarInput" placeholder="введите слово или фразу" aria-label="Слово или фраза" enterkeyhint="go" />
+        <button class="primary" id="avatarPlayBtn" type="button" aria-label="Показать жест" title="Показать жест">▶</button>
+      </div>
+      <div class="hint" id="avatarPlan"></div>
+    </div>
+
+    <!-- БАЗА ЖЕСТОВ -->
     <div id="modeTeach" class="mode">
-      <h3>Научить новому жесту</h3>
-      <div class="hint">Выбери категорию и слово, держи руки в кадре и нажми «Записать жест». После отсчёта покажи жест один раз — приложение само вырежет движение из записи. Серия делает несколько повторов подряд: для надёжности нужно 8–15 записей на слово. Неподвижный знак (буква) — «Записать позу».</div>
-      <div class="row" style="margin-top:12px">
-        <select id="catSelect" aria-label="Категория"></select>
-        <input type="text" id="labelInput" placeholder="слово для записи" maxlength="60" aria-label="Слово для записи" />
-      </div>
-      <div style="margin-top:10px">
-        <div class="hint">Слова категории — нажми, чтобы подставить (✓ = уже записано):</div>
-        <div class="chips" id="starters"></div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="rec" id="recGestureBtn" disabled>● Записать жест</button>
-        <button class="good" id="capturePoseBtn" disabled>＋ Записать позу</button>
+      <h3>Новое слово</h3>
+      <div class="row">
+        <input type="text" id="labelInput" placeholder="слово, например: привет" maxlength="60" aria-label="Слово для записи" enterkeyhint="go" />
+        <button class="rec" id="recGestureBtn" type="button" disabled>● Записать</button>
       </div>
       <div class="row">
-        <label class="hint" for="seriesSel">Повторов подряд:</label>
+        <label class="hint" for="seriesSel">повторов:</label>
         <select id="seriesSel" data-key="series"><option value="1">1</option><option value="5">5</option><option value="10">10</option></select>
+        <button class="ghost" id="capturePoseBtn" type="button" disabled title="Неподвижный знак: буква дактиля">＋ Буква (поза)</button>
         <span class="countbig" id="capCount"></span>
       </div>
       <div class="barwrap"><div class="bar" id="capBar"></div></div>
-      <h3 style="margin-top:20px">Словарь жестов</h3>
-      <div class="hint">Нажми на слово, чтобы посмотреть его записи и удалить неудачные.</div>
-      <div id="chips"><span class="muted" style="font-size:13px">пока пусто</span></div>
-      <details class="settings" id="baseBox" style="display:none">
-        <summary id="baseSum">Базовый словарь</summary>
-        <div class="hint" style="margin-top:8px">Готовые жесты из открытого набора Slovo — их не нужно записывать самому. Свои записи тех же слов добавляются поверх и повышают точность. Нажми на слово, чтобы посмотреть, как его показывают.</div>
-        <label class="check"><input type="checkbox" data-key="useBase"> Использовать базовый словарь</label>
-        <div class="chips" id="baseWords"></div>
+      <div class="hint" style="margin-top:8px">После отсчёта покажи жест один раз. Чтобы слово узнавалось надёжно, нужно 8–15 записей.</div>
+      <details class="settings" id="ideas">
+        <summary>💡 Какие слова записать</summary>
+        <div class="row" style="margin-top:10px"><select id="catSelect" aria-label="Тема"></select></div>
+        <div class="chips" id="starters"></div>
       </details>
-      <div class="hint" id="storeInfo" style="margin-top:12px"></div>
-      <div class="row" style="margin-top:12px">
-        <button id="exportBtn" class="ghost">⬇ Экспорт (.json)</button>
-        <button id="importBtn" class="ghost">⬆ Импорт</button>
-        <button id="clearBtn" class="danger ghost">Очистить всё</button>
-        <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
-      </div>
 
-      <h3 style="margin-top:22px">☁ Синхронизация между устройствами</h3>
+      <h3>Словарь</h3>
+      <div id="chips"><span class="muted" style="font-size:13px">пока пусто</span></div>
+      <div class="hint" id="storeInfo" style="margin-top:10px"></div>
+
+      <h3 id="syncBox">☁ Аккаунт</h3>
       <div id="syncOut">
-        <div class="hint">Войди в один и тот же аккаунт на компьютере и на телефоне — словарь станет общим: записал на одном устройстве, появилось на другом. Записи хранятся в облаке и видны только твоему аккаунту.</div>
+        <div class="hint">Один аккаунт на компьютере и на телефоне — словарь общий. Записи видны только тебе.</div>
         <form id="syncForm" class="row" style="margin-top:10px">
           <input type="email" id="syncEmail" placeholder="почта" autocomplete="username" aria-label="Почта" />
           <input type="password" id="syncPass" placeholder="пароль, от 6 символов" autocomplete="current-password" aria-label="Пароль" />
           <button class="primary" type="submit" id="syncLogin">Войти</button>
           <button type="button" id="syncSignup">Создать аккаунт</button>
+          <button type="button" id="syncForgot" class="ghost">Забыли пароль?</button>
         </form>
       </div>
       <div id="syncIn" style="display:none">
-        <div class="row"><span style="font-size:14px">Аккаунт: <b id="syncWho"></b></span><button type="button" id="syncNow">⟳ Синхронизировать</button><button type="button" id="syncOutBtn" class="ghost">Выйти</button></div>
+        <div class="row"><span style="font-size:14px"><b id="syncWho"></b></span><button type="button" id="syncNow" class="ghost" title="Синхронизировать сейчас" aria-label="Синхронизировать сейчас">⟳</button><button type="button" id="syncPassBtn" class="ghost">Сменить пароль</button><button type="button" id="syncOutBtn" class="ghost">Выйти</button></div>
+        <div id="syncNewBox" style="display:none">
+          <form id="syncNewForm" class="row" style="margin-top:10px">
+            <input type="password" id="syncNewPass" placeholder="новый пароль, от 6 символов" autocomplete="new-password" aria-label="Новый пароль" />
+            <button class="primary" type="submit" id="syncNewSave">Сохранить пароль</button>
+            <button type="button" id="syncNewCancel" class="ghost">Отмена</button>
+          </form>
+          <div class="hint" id="syncNewHint" style="margin-top:6px" aria-live="polite"></div>
+        </div>
       </div>
       <div class="hint" id="syncStatus" style="margin-top:8px" aria-live="polite"></div>
-    </div>
 
-    <!-- ПОКАЗАТЬ ЖЕСТ (текст → жест) -->
-    <div id="modeAvatar" class="mode">
-      <h3>Показать жест (текст → жест)</h3>
-      <div class="hint">Впиши слово или фразу — руки покажут жест. Известные слова и выражения показываются как выученные жесты; <b>незнакомые слова и имена — по буквам (дактиль)</b>, если выучен алфавит.</div>
-      <div style="position:relative; background:#10131f; border:1px solid var(--line); border-radius:12px; margin-top:12px; aspect-ratio:1/1; overflow:hidden">
-        <canvas id="avatarCanvas" width="760" height="760" style="width:100%;height:100%"></canvas>
-        <div class="badge" id="avatarTitle">—</div>
-        <div class="badge" id="avatarEmpty" style="top:auto;bottom:12px;display:none">нет записи для этого слова</div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <input type="text" id="avatarInput" placeholder="слово или фраза" aria-label="Слово или фраза" />
-        <button class="primary" id="avatarPlayBtn">▶ Показать</button>
-      </div>
-      <div class="hint" id="avatarPlan" style="margin-top:8px"></div>
-      <div class="slider"><label for="avSpeed">Скорость</label><input type="range" id="avSpeed" data-key="avSpeed" min="30" max="200" step="10"><span class="val"></span></div>
-      <h3 style="margin-top:18px">Словарь</h3>
-      <div class="chips" id="avatarWords"></div>
+      <details class="settings" id="more" style="margin-top:22px">
+        <summary>⚙ Ещё: настройки, файл словаря, справка</summary>
+        <h3 style="margin-top:14px">Распознавание</h3>
+        <div class="slider"><label for="s_conf">Порог уверенности</label><input type="range" id="s_conf" data-key="conf" min="40" max="90"><span class="val"></span></div>
+        <div class="slider"><label for="s_strict">Строгость к незнакомым движениям</label><input type="range" id="s_strict" data-key="strict" min="60" max="160" step="5"><span class="val"></span></div>
+        <div class="slider"><label for="s_pause">Пауза между жестами</label><input type="range" id="s_pause" data-key="pause" min="200" max="800" step="10"><span class="val"></span></div>
+        <div class="slider"><label for="s_sens">Чувствительность к движению</label><input type="range" id="s_sens" data-key="sens" min="50" max="200" step="5"><span class="val"></span></div>
+        <div class="slider"><label for="s_hold">Удержание позы (буквы)</label><input type="range" id="s_hold" data-key="hold" min="300" max="1200" step="50"><span class="val"></span></div>
+        <div class="slider"><label for="avSpeed">Скорость показа жеста</label><input type="range" id="avSpeed" data-key="avSpeed" min="30" max="200" step="10"><span class="val"></span></div>
+        <label class="check"><input type="checkbox" data-key="poses"> Распознавать неподвижные позы (буквы дактиля)</label>
+        <label class="check"><input type="checkbox" data-key="autoSpeak"> Произносить каждое распознанное слово</label>
+        <label class="check"><input type="checkbox" data-key="beeps"> Звуковые сигналы при записи</label>
+        <label class="check"><input type="checkbox" data-key="lite"> Лёгкая модель рук (быстрее на телефоне, чуть менее точно)</label>
+        <label class="check"><input type="checkbox" data-key="lefty"> Показываю жесты левой рукой (левша). Включи до записи своих жестов</label>
+        <div class="row" style="margin-top:12px"><button id="resetBtn" class="ghost" type="button">Сбросить настройки</button></div>
+
+        <details class="settings" id="vmBox" style="display:none">
+          <summary>🎞 Видеомодель Slovo: 1000 слов без своих записей</summary>
+          <div class="hint" style="margin-top:8px">Готовая нейросеть авторов набора Slovo. Смотрит на всё видео, раз в ~2 секунды выдаёт одно слово. В кадре должны быть лицо, плечи и руки. Тяжёлая: нужна видеокарта, на слабом компьютере будет запаздывать. Свой словарь продолжает работать и имеет приоритет.</div>
+          <label class="check"><input type="checkbox" data-key="video"> Включить видеомодель</label>
+          <div class="slider"><label for="s_vconf">Принимать слово от</label><input type="range" id="s_vconf" data-key="vconf" min="15" max="90" step="5"><span class="val"></span></div>
+          <div class="hint" id="vmStatus" style="margin-top:8px" aria-live="polite"></div>
+        </details>
+        <details class="settings" id="baseBox" style="display:none">
+          <summary id="baseSum">Базовый словарь</summary>
+          <div class="hint" style="margin-top:8px">Готовые жесты из открытого набора Slovo — их не нужно записывать самому. Свои записи тех же слов добавляются поверх и повышают точность. Нажми на слово, чтобы посмотреть, как его показывают.</div>
+          <label class="check"><input type="checkbox" data-key="useBase"> Использовать базовый словарь</label>
+          <div class="chips" id="baseWords"></div>
+        </details>
+
+        <h3>Файл словаря</h3>
+        <div class="row">
+          <button id="exportBtn" class="ghost" type="button">⬇ Экспорт (.json)</button>
+          <button id="importBtn" class="ghost" type="button">⬆ Импорт</button>
+          <button id="clearBtn" class="danger ghost" type="button">Очистить всё</button>
+          <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+        </div>
+
+        <h3>Как это работает</h3>
+        <div class="hint">MediaPipe Hands находит 21 точку на каждой руке (до двух рук). Жест — это движение между двумя паузами: форма кисти, скорость и путь руки сравниваются с твоими записями. Движение, не похожее ни на одну запись, отбрасывается. Всё считается на устройстве, видео никуда не отправляется.<br>
+        Границы: распознаются отдельные выученные жесты с паузами между ними. Место жеста относительно лица и тела, мимику, слитную беглую речь и грамматику РЖЯ приложение пока не учитывает.<span id="baseCredit" style="display:none"><br>
+        Базовый словарь собран из открытого набора Slovo (SberDevices, github.com/ai-forever/slovo) и распространяется на условиях его лицензии: с указанием авторства и с сохранением условий.</span><span id="vmCredit" style="display:none"><br>
+        Видеомодель — MViTv2 из открытого набора Slovo (SberDevices, github.com/ai-forever/slovo), используется на условиях его лицензии.</span></div>
+      </details>
     </div>
   </div>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="card mcard">
-    <div class="row"><h3 id="mTitle" style="margin:0">Записи слова</h3><button id="mClose" class="ghost" style="margin-left:auto">✕ Закрыть</button></div>
+    <div class="row"><h3 id="mTitle" style="margin:0">Записи слова</h3><button id="mClose" class="ghost" type="button" style="margin-left:auto">✕ Закрыть</button></div>
     <div class="hint" style="margin-top:8px">Каждая плитка — одна запись. Удали те, где жест показан неверно или рука была видна плохо.</div>
     <div class="tiles" id="mTiles"></div>
-    <div class="row"><button class="danger ghost" id="mDelAll">Удалить слово целиком</button></div>
+    <div class="row"><button class="rec" id="mMore" type="button">● Записать ещё</button><button class="danger ghost" id="mDelAll" type="button">Удалить слово целиком</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" style="display:none"></button></div>
-
-<footer>
-  <b>Как это работает:</b> MediaPipe Hands находит 21 точку на каждой руке (до двух рук). Жест — это движение между двумя паузами: форма кисти, скорость и путь руки сравниваются с твоими записями (k-NN с DTW-выравниванием по времени). Движение, не похожее ни на одну запись, отбрасывается. Всё считается на устройстве, видео никуда не отправляется.<br>
-  <b>Границы:</b> распознаются отдельные выученные жесты с паузами между ними. Место жеста относительно лица и тела, мимику, слитную беглую речь и грамматику РЖЯ приложение пока не учитывает.<span id="baseCredit" style="display:none"><br>
-  <b>Базовый словарь</b> собран из открытого набора Slovo (SberDevices, github.com/ai-forever/slovo) и распространяется на условиях его лицензии: с указанием авторства и с сохранением условий.</span>
-<span id="vmCredit" style="display:none"><br>
-  <b>Видеомодель</b> — MViTv2 из открытого набора Slovo (SberDevices, github.com/ai-forever/slovo), используется на условиях его лицензии.</span>
-</footer>
 
 <script>
 /* ===== Ядро RSL-переводчика: чистая логика без DOM =====
@@ -802,10 +768,15 @@ const RSL=(function(){
 })();
 </script>
 <script>
-/* ===== Интерфейс RSL-переводчика ===== */
+/* ===== Интерфейс: одна программа, две страницы. «Переводчик» (жест ⇄ текст) и «База жестов» (запись слов, аккаунт, настройки).
+   Обе страницы лежат рядом и работают с одним и тем же словарём на устройстве. ===== */
 (function(){
   "use strict";
   const $=s=>document.querySelector(s);
+  const PAGE=document.body.dataset.page==="base"?"base":"tr";
+  // ссылка из письма (подтверждение почты, сброс пароля) могла привести на переводчик — аккаунт живёт в «Базе»
+  if(PAGE==="tr"&&/[#&](access_token|error_code|error_description)=/.test(location.hash)){ location.replace(new URL($("#toBase").getAttribute("href"),location.href).href.split("#")[0]+location.hash); return; }
+  let mode=PAGE==="base"?"teach":"rec", loaded=false;
   const {T,DIM,PTS,HDIM,TDIM}=RSL;
   const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
   const readJSON=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
@@ -819,7 +790,7 @@ const RSL=(function(){
   // ================= настройки (сохраняются между запусками) =================
   const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
   const DEF={conf:58,strict:100,pause:350,sens:100,hold:550,avSpeed:100,series:5,autoSpeak:true,beeps:true,poses:true,useBase:true,lefty:false,video:false,vconf:40,lite:coarse};
-  const S=Object.assign({cat:"Приветствия",obDone:false,obCam:false,obRec:false},DEF,readJSON("rsl_settings_v3",{}));
+  const S=Object.assign({cat:"Приветствия"},DEF,readJSON("rsl_settings_v3",{}));
   const saveS=()=>writeJSON("rsl_settings_v3",S);
   const FMT={vconf:v=>v+"%",conf:v=>v+"%",strict:v=>v+"%",pause:v=>v+" мс",sens:v=>v+"%",hold:v=>v+" мс",avSpeed:v=>"×"+(v/100).toFixed(1)};
   const shows=[];
@@ -840,7 +811,7 @@ const RSL=(function(){
     if(act){ b.style.display=""; b.textContent=act.label; b.onclick=()=>{ el.classList.remove("show"); act.fn(); }; } else b.style.display="none";
     clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),ms||(kind&&kind!=="ok"?7000:4500));
   }
-  function setStatus(msg,bad){ statusEl.textContent=msg; statusEl.classList.toggle("bad",!!bad); }
+  function setStatus(msg,bad){ statusEl.textContent=msg; statusEl.classList.toggle("bad",!!bad); statusEl.classList.toggle("fade",msg==="Камера работает"); }
 
   // ================= хранилище: IndexedDB (нет лимита в 5 МБ, как у localStorage) =================
   const Store={
@@ -950,7 +921,7 @@ const RSL=(function(){
       dataset=legacyToSamples(old).out; dataset.forEach(s=>{ s.id=tmpId--; });
       toast("⚠ Браузер не дал доступ к хранилищу (возможно, приватный режим). Новые записи пропадут после закрытия страницы — сохраняй их через «Экспорт».","bad",15000);
     }
-    invalidate(); renderAll();
+    loaded=true; invalidate(); renderAll(); idleText();
     loadBase(); Sync.boot(); VM.detect();
   }
 
@@ -967,15 +938,21 @@ const RSL=(function(){
     "Алфавит (дактиль)":["А","Б","В","Г","Д","Е","Ё","Ж","З","И","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ъ","Ы","Ь","Э","Ю","Я"]
   };
   let selectedCat=CATS[S.cat]?S.cat:"Приветствия";
+  // тема нового слова определяется сама: как у прежних записей этого слова, иначе по спискам подсказок
+  function catFor(l){
+    const ex=dataset.find(x=>x.label===l); if(ex) return ex.cat||"Моё";
+    const k=l.toLowerCase(); for(const c of Object.keys(CATS)) if(CATS[c].some(w=>w.toLowerCase()===k)) return c;
+    return RSL.isLetterLabel(l)?"Алфавит (дактиль)":"Моё";
+  }
   (function(){ const sel=$("#catSelect"); for(const c of Object.keys(CATS)){ const o=document.createElement("option"); o.value=c; o.textContent=c; sel.appendChild(o); } sel.value=selectedCat;
     sel.onchange=e=>{ selectedCat=S.cat=e.target.value; saveS(); renderStarters(); }; })();
   function renderStarters(){
     const box=$("#starters"), counts=labelCounts(), list=CATS[selectedCat]||[]; box.innerHTML="";
-    if(!list.length){ box.innerHTML='<span class="muted" style="font-size:13px">впиши своё слово в поле выше</span>'; return; }
+    if(!list.length){ box.innerHTML='<span class="muted" style="font-size:13px">здесь будут твои собственные слова — впиши слово в поле выше</span>'; return; }
     for(const p of list){
       const have=counts[p]||0, c=document.createElement("button"); c.className="chip"; c.type="button";
       c.innerHTML=`${have?"<b>✓</b> ":""}<span>${esc(p)}</span>${have?` <b>${have}</b>`:""}`;
-      c.onclick=()=>{ $("#labelInput").value=p; refreshCap(); };
+      c.onclick=()=>{ $("#labelInput").value=p; refreshCap(); $("#labelInput").scrollIntoView({block:"nearest"}); };
       box.appendChild(c);
     }
   }
@@ -1002,7 +979,7 @@ const RSL=(function(){
       }
     }
     const words=Object.keys(labelCounts()).length;
-    $("#storeInfo").textContent=`Записей: ${dataset.length} · слов: ${words} · `+(storeOK?"хранятся в этом браузере на этом устройстве":"⚠ хранилище недоступно, записи временные");
+    $("#storeInfo").textContent=dataset.length?`Слов: ${words} · записей: ${dataset.length} · `+(storeOK?"хранятся на этом устройстве. Нажми на слово, чтобы посмотреть записи.":"⚠ хранилище недоступно, записи временные"):(storeOK?"":"⚠ хранилище недоступно, записи будут временными");
   }
   function renderBase(){
     const box=$("#baseBox"); if(!baseSet.length){ box.style.display="none"; $("#baseCredit").style.display="none"; return; }
@@ -1025,19 +1002,10 @@ const RSL=(function(){
     $("#capBar").style.width=Math.min(100,n*10)+"%";
     const g=$("#recGestureBtn"), p=$("#capturePoseBtn");
     if(ser.active){ g.disabled=ser.kind!=="gesture"; p.disabled=ser.kind!=="pose"; }
-    else{ g.disabled=p.disabled=!(lbl&&camOn); }
+    else{ g.disabled=p.disabled=!lbl; }     // камеру включит сама кнопка записи
   }
-  function renderAll(){ renderStarters(); renderDict(); renderBase(); renderAvatarWords(); refreshCap(); renderOnboard(); }
-
-  // ================= первый запуск: три шага =================
-  function renderOnboard(){
-    const el=$("#onboard"), n=allLabels().length, st=[S.obCam,n>=3,S.obRec];
-    if(S.obDone||st.every(Boolean)){ el.style.display="none"; return; }
-    el.style.display=""; let now=false;
-    ["#ob1","#ob2","#ob3"].forEach((id,i)=>{ const li=$(id); li.classList.toggle("done",st[i]); const cur=!st[i]&&!now; if(cur) now=true; li.classList.toggle("now",cur); li.querySelector(".n").textContent=st[i]?"✓":i+1; });
-    $("#ob2n").textContent=`(${Math.min(n,3)}/3)`;
-  }
-  $("#obHide").onclick=()=>{ S.obDone=true; saveS(); renderOnboard(); };
+  function renderEmpty(){ $("#emptyHint").style.display=loaded&&!haveAny()?"":"none"; }
+  function renderAll(){ renderStarters(); renderDict(); renderBase(); renderAvatarWords(); refreshCap(); renderEmpty(); }
 
   // ================= звук =================
   let audioCtx=null;
@@ -1060,11 +1028,11 @@ const RSL=(function(){
   }
 
   // ================= текст перевода и история фраз =================
-  let tokens=[], history=readJSON("rsl_history_v1",[]);
+  let tokens=[];
   const sentenceText=()=>RSL.renderTokens(tokens);
   function renderSentence(){
-    const t=sentenceText(); $("#sentence").textContent=t; $("#talkText").textContent=t;
-    $("#talkHist").innerHTML=history.slice(0,2).reverse().map(h=>esc(h.text)).join("<br>");
+    const box=$("#sentence"), last=tokens[tokens.length-1]; box.textContent=sentenceText(); box.scrollTop=box.scrollHeight;
+    $("#spaceBtn").style.display=last&&last.k==="l"?"":"none";       // «Пробел» нужен, только пока слово набирается по буквам
   }
   function endLetters(){               // закончить слово, набранное буквами дактиля
     const last=tokens[tokens.length-1]; if(!last||last.k!=="l") return;
@@ -1078,39 +1046,20 @@ const RSL=(function(){
     if(!letter&&S.autoSpeak) speak(l);
   }
   function backspace(){ while(tokens.length&&tokens[tokens.length-1].k==="b") tokens.pop(); tokens.pop(); renderSentence(); }
-  function newPhrase(){
-    const t=sentenceText();
-    if(t){ history.unshift({t:Date.now(),text:t}); history=history.slice(0,30); writeJSON("rsl_history_v1",history); }
-    tokens=[]; renderSentence(); renderHistory();
-  }
-  function copyText(t){ if(!t) return; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Скопировано"),()=>toast("Не удалось скопировать — выдели текст вручную","warn")); }
-  function renderHistory(){
-    const box=$("#history"); $("#histRow").style.display=history.length?"":"none";
-    if(!history.length){ box.innerHTML='<span class="muted" style="font-size:13px">пока пусто — нажми «Новая фраза», чтобы отложить текущую сюда</span>'; return; }
-    box.innerHTML="";
-    for(const h of history){
-      const d=document.createElement("div"); d.className="it";
-      const tm=new Date(h.t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-      d.innerHTML=`<span>${esc(h.text)}</span><time>${tm}</time><button type="button" title="Озвучить" aria-label="Озвучить">🔊</button><button type="button" title="Копировать" aria-label="Копировать">📋</button>`;
-      const b=d.querySelectorAll("button"); b[0].onclick=()=>speak(h.text); b[1].onclick=()=>copyText(h.text);
-      box.appendChild(d);
-    }
-  }
-  $("#speakBtn").onclick=$("#tSpeak").onclick=()=>speak(sentenceText());
-  $("#backBtn").onclick=$("#tBack").onclick=backspace;
-  $("#newBtn").onclick=$("#tNew").onclick=newPhrase;
+  function clearText(){ tokens=[]; lastAdded=null; renderSentence(); }
+  $("#speakBtn").onclick=()=>speak(sentenceText());
+  $("#backBtn").onclick=backspace;
+  $("#newBtn").onclick=clearText;
   $("#spaceBtn").onclick=()=>{ endLetters(); renderSentence(); };
-  $("#copyBtn").onclick=()=>copyText(sentenceText());
-  $("#histClear").onclick=()=>{ if(confirm("Очистить историю фраз?")){ history=[]; writeJSON("rsl_history_v1",history); renderHistory(); renderSentence(); } };
 
   // ================= состояние на видео: рамка, подпись, три лучших варианта =================
   let stTimer=null, candTimer=null;
   function setStage(st,ms){ stage.dataset.st=st; clearTimeout(stTimer); if(ms) stTimer=setTimeout(()=>{ stage.dataset.st=camOn?(seg.state==="cap"?"cap":"idle"):"off"; },ms); }
   function setIdle(msg){ predIdle.textContent=msg; predIdle.style.display="inline"; predLabel.style.display="none"; predConf.textContent=""; $("#predBox").classList.toggle("empty",!msg); }
   function idleText(){
-    setIdle(!camOn?"Включи камеру, чтобы начать":mode==="avatar"?"":
+    setIdle(!camOn||mode==="avatar"?"":
       mode==="teach"?(lastPresentUI?"Рука в кадре — можно записывать":"Рука не видна — покажи её в кадр"):
-      haveAny()?"Жду жест…":"Сначала запиши жесты во вкладке «Обучение»");
+      haveAny()?"Жду жест…":"");
   }
   function showPred(res){ $("#predBox").classList.remove("empty"); predIdle.style.display="none"; predLabel.style.display="inline"; predLabel.textContent=res.label; predConf.textContent="уверенность "+Math.round(res.conf*100)+"%"; }
   function showCands(res,accepted){
@@ -1157,7 +1106,6 @@ const RSL=(function(){
   function accepted(res){
     ownAt=performance.now();
     showCands(res,true); showPred(res); setStage("ok",900);
-    if(!S.obRec){ S.obRec=true; saveS(); renderOnboard(); }
   }
 
   // ================= MediaPipe Hands: локальная копия, запасной вариант — закреплённая версия с CDN =================
@@ -1171,12 +1119,20 @@ const RSL=(function(){
   function applyHandsOptions(){ hands.setOptions({maxNumHands:2,modelComplexity:S.lite?0:1,minDetectionConfidence:0.6,minTrackingConfidence:0.6}); }
 
   // ================= камера =================
-  let camOn=false, starting=false, stream=null, sending=false, facing="user", gotFirst=false, lastT=0, lastPresentUI=null;
+  let camOn=false, starting=false, stream=null, sending=false, facing="user", gotFirst=false, lastT=0, lastPresentUI=null, nHands=0;
   const recent=[];                       // последние кадры с рукой — для записи позы
   const rec={active:false,buf:[]};       // запись обучающего клипа
   function stopStream(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } video.srcObject=null; }
+  // экран не гаснет, пока камера работает
+  let wake=null;
+  function keepAwake(on){
+    if(!on){ if(wake){ wake.release().catch(()=>{}); wake=null; } return; }
+    if(wake||!navigator.wakeLock||document.visibilityState!=="visible") return;
+    navigator.wakeLock.request("screen").then(w=>{ wake=w; w.addEventListener("release",()=>{ if(wake===w) wake=null; }); },()=>{});
+  }
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&camOn) keepAwake(true); });
   async function startCamera(){
-    if(camOn||starting) return; starting=true;
+    if(camOn||starting) return; starting=true; document.body.classList.add("cam-wait");
     try{
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext) throw new Error("INSECURE");
       setStatus("Загружаю библиотеку распознавания…");
@@ -1188,9 +1144,8 @@ const RSL=(function(){
       camOn=true; gotFirst=false; lastT=0; lastPresentUI=null; VM.toggle(); meter.reset(); seg.reset(); recent.length=0; document.body.classList.add("cam-on");
       stage.classList.toggle("mirror",facing==="user"); stage.dataset.st="idle";
       setStatus("Загружаю модель рук… в первый раз это может занять до минуты");
-      $("#startBtn").disabled=true; $("#stopBtn").disabled=false;
-      if(!S.obCam){ S.obCam=true; saveS(); }
-      idleText(); refreshCap(); renderOnboard(); loop();
+      $("#startBtn").disabled=true; $("#stopBtn").disabled=false; keepAwake(true);
+      idleText(); refreshCap(); loop();
     }catch(e){
       stopStream(); console.error(e);
       let m;
@@ -1201,11 +1156,11 @@ const RSL=(function(){
       else if(e.name==="NotReadableError") m="Камера занята другой программой (Zoom, Skype, Teams…). Закрой её и попробуй снова.";
       else m="Ошибка камеры: "+(e.name||"")+" "+(e.message||"");
       setStatus(m,true);
-    }finally{ starting=false; }
+    }finally{ starting=false; document.body.classList.remove("cam-wait"); }
   }
   function stopCamera(msg,bad){
-    cancelSeries(); camOn=false; VM.toggle(); stopStream(); document.body.classList.remove("cam-on"); $("#mStill").style.left=$("#mStart").style.left="-10px";
-    setStatus(msg||"Камера выключена",bad); stage.dataset.st="off"; $("#handsPill").textContent="руки: 0"; $("#motionPill").textContent="движение: —"; $("#mFill").style.width="0";
+    cancelSeries(); camOn=false; VM.toggle(); stopStream(); keepAwake(false); document.body.classList.remove("cam-on"); $("#mStill").style.left=$("#mStart").style.left="-10px";
+    setStatus(msg||"Камера выключена",bad); stage.dataset.st="off"; $("#mFill").style.width="0";
     $("#startBtn").disabled=false; $("#stopBtn").disabled=true; idleText(); refreshCap();
   }
   function loop(){
@@ -1236,8 +1191,7 @@ const RSL=(function(){
     const now=performance.now(), dt=lastT?Math.min(200,now-lastT):33; lastT=now;
     const motion=meter.push(fr,now); if(fr.present) floor.push(motion);
     const th=RSL.thresholds(S.sens/100,floor.val);
-    $("#handsPill").textContent="руки: "+lms.length;
-    $("#motionPill").textContent="движение: "+(fr.present&&motion!==null?motion.toFixed(1):"—");
+    nHands=lms.length;
     $("#mFill").style.width=Math.min(100,(motion||0)/MAXM*100)+"%";
     $("#mStill").style.left=Math.min(100,th.still/MAXM*100)+"%"; $("#mStart").style.left=Math.min(100,th.start/MAXM*100)+"%";
     if(fr.present){ recent.push(fr); if(recent.length>6) recent.shift(); } else recent.length=0;
@@ -1264,14 +1218,24 @@ const RSL=(function(){
   }
   function seriesUI(){
     const g=$("#recGestureBtn"), p=$("#capturePoseBtn");
-    g.textContent=ser.active&&ser.kind==="gesture"?"✕ Остановить":"● Записать жест";
-    p.textContent=ser.active&&ser.kind==="pose"?"✕ Остановить":"＋ Записать позу";
+    g.textContent=ser.active&&ser.kind==="gesture"?"✕ Остановить":"● Записать";
+    p.textContent=ser.active&&ser.kind==="pose"?"✕ Остановить":"＋ Буква (поза)";
     refreshCap();
   }
-  function startSeries(kind){
+  // кнопка записи сама включает камеру и ждёт первый кадр — отдельно включать ничего не нужно
+  let arming=false;
+  async function ensureCam(){
+    if(!camOn) await startCamera();
+    for(const t0=performance.now();camOn&&!gotFirst&&performance.now()-t0<120000;) await new Promise(r=>setTimeout(r,150));
+    return camOn&&gotFirst;
+  }
+  async function startSeries(kind){
     if(ser.active){ cancelSeries(); toast("Запись остановлена","warn",2500); return; }
-    const lbl=$("#labelInput").value.trim(); if(!lbl||!camOn) return;
-    Object.assign(ser,{active:true,kind,label:lbl.slice(0,60),cat:selectedCat,total:Math.max(1,+S.series||1)}); ser.left=ser.total;
+    const lbl=$("#labelInput").value.trim().slice(0,60); if(!lbl||arming) return;
+    arming=true; let ready=false; try{ ready=await ensureCam(); } finally{ arming=false; }
+    if(!ready){ toast(statusEl.classList.contains("bad")?statusEl.textContent:"Камера не включилась — запись не начата","bad",12000); return; }
+    $("#stage").scrollIntoView({block:"nearest"});
+    Object.assign(ser,{active:true,kind,label:lbl,cat:catFor(lbl),total:Math.max(1,+S.series||1)}); ser.left=ser.total;
     seriesUI(); nextRep(true);
   }
   function nextRep(first){
@@ -1328,6 +1292,7 @@ const RSL=(function(){
     addSamples([s]); toast(msg,kind); repDone();
   }
   $("#labelInput").addEventListener("input",refreshCap);
+  $("#labelInput").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!ser.active){ e.preventDefault(); e.target.blur(); startSeries("gesture"); } });
   $("#recGestureBtn").onclick=()=>startSeries("gesture");
   $("#capturePoseBtn").onclick=()=>startSeries("pose");
 
@@ -1408,7 +1373,7 @@ const RSL=(function(){
     const list=samplesOf(label); if(!list.length){ closeManager(); return; }
     const ro=!!list[0].base;      // слова базового словаря можно только смотреть
     mgr.label=label; mgr.tiles=[]; $("#mTitle").textContent=`Записи слова «${label}» — ${list.length}`+(ro?" (базовый словарь)":"");
-    $("#mDelAll").style.display=ro?"none":"";
+    $("#mDelAll").style.display=$("#mMore").style.display=ro?"none":"";
     const box=$("#mTiles"); box.innerHTML="";
     list.forEach((s,i)=>{
       const d=document.createElement("div"); d.className="tile";
@@ -1428,6 +1393,11 @@ const RSL=(function(){
   $("#mClose").onclick=closeManager;
   $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeManager(); });
   $("#mDelAll").onclick=()=>{ if(mgr.label) deleteWord(mgr.label); };
+  $("#mMore").onclick=()=>{
+    const l=mgr.label; if(!l) return;
+    const pose=dataset.filter(x=>x.label===l).every(x=>x.type==="pose");
+    closeManager(); $("#labelInput").value=l; refreshCap(); startSeries(pose?"pose":"gesture");
+  };
 
   // ================= «Показать»: текст -> жест =================
   const avCanvas=$("#avatarCanvas"), avCtx=avCanvas.getContext("2d");
@@ -1455,12 +1425,12 @@ const RSL=(function(){
     el.innerHTML=plan.map(t=>{
       if(t.items[0].kind==="sign") return `<b style="color:var(--accent2)">${esc(t.word)}</b>`;
       return `${esc(t.word)} → <span class="muted">по буквам:</span> `+t.items.map(it=>it.kind==="letter"?esc(it.ch):`<span style="color:var(--danger)">${esc(it.ch)}?</span>`).join("·");
-    }).join(" &nbsp;·&nbsp; ")+`<br><span class="muted" style="font-size:12px">Зелёное — выученный жест. Остальное показывается по буквам. Красная буква с «?» — этот знак ещё не записан (категория «Алфавит»).</span>`;
+    }).join(" &nbsp;·&nbsp; ")+(plan.some(t=>t.items[0].kind!=="sign")?`<br><span class="muted" style="font-size:12px">Зелёное — жест из словаря. Остальное показывается по буквам; красная буква с «?» ещё не записана.</span>`:"");
     avPlay(plan.flatMap(t=>t.items.filter(it=>it.kind!=="missing").map(it=>it.label)),false);
   }
   function renderAvatarWords(){
     const box=$("#avatarWords"), labels=allLabels(); box.innerHTML="";
-    if(!labels.length){ box.innerHTML='<span class="muted" style="font-size:13px">словарь пуст — сначала запиши жесты</span>'; return; }
+    if(!labels.length){ box.innerHTML=loaded?'<span class="muted" style="font-size:13px">словарь пуст — добавь жесты в «Базе»</span>':""; return; }
     for(const l of labels){
       const c=document.createElement("button"); c.className="chip"; c.type="button"; c.textContent=l;
       c.onclick=()=>{ $("#avatarInput").value=l; $("#avatarPlan").innerHTML=""; avPlay([l],true); };
@@ -1468,31 +1438,24 @@ const RSL=(function(){
     }
   }
   $("#avatarPlayBtn").onclick=()=>playPhrase($("#avatarInput").value);
-  $("#avatarInput").addEventListener("keydown",e=>{ if(e.key==="Enter") playPhrase($("#avatarInput").value); });
+  $("#avatarInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.target.blur(); playPhrase($("#avatarInput").value); } });
 
-  // ================= вкладки и режим разговора =================
-  let mode="rec";
+  // ================= направление перевода =================
+  // переводчик: «жест → текст» (камера) и «текст → жест» (показ рук); база жестов всегда в режиме записи
   function switchMode(m){
     if(m!=="teach") cancelSeries();
-    mode=m; seg.reset();
-    for(const [id,k] of [["Rec","rec"],["Teach","teach"],["Avatar","avatar"]]){ $("#tab"+id).classList.toggle("active",m===k); $("#tab"+id).setAttribute("aria-selected",m===k); $("#mode"+id).classList.toggle("active",m===k); }
+    mode=m; seg.reset(); document.body.dataset.mode=m;
+    for(const k of ["Rec","Teach","Avatar"]) $("#mode"+k).classList.toggle("active",m===k.toLowerCase());
+    if(PAGE==="tr") $("#pgTitle").textContent=m==="avatar"?"Текст → жест":"Жест → текст";
     if(camOn) stage.dataset.st="idle";
     $("#cands").classList.remove("show"); idleText();
     if(m==="teach") refreshCap();
     if(m==="avatar"){ renderAvatarWords(); if(av.queue.length&&!av.raf){ av.t0=performance.now(); avTick(); } }
+    if(PAGE==="tr"){ if(m==="avatar"){ if(camOn) stopCamera(); } else if(!camOn) startCamera(); }   // камера нужна только для «жест → текст»
   }
-  $("#tabRec").onclick=()=>switchMode("rec"); $("#tabTeach").onclick=()=>switchMode("teach"); $("#tabAvatar").onclick=()=>switchMode("avatar");
-  let wake=null;
-  function setTalk(on){
-    document.body.classList.toggle("talk",on);
-    if(on){
-      switchMode("rec"); renderSentence(); if(!camOn) startCamera();
-      if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ wake=w; },()=>{});   // экран не гаснет во время разговора
-    } else if(wake){ wake.release().catch(()=>{}); wake=null; }
-  }
-  $("#talkBtn").onclick=()=>setTalk(true);
-  $("#tExit").onclick=()=>setTalk(false);
-  document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(mgr.label) closeManager(); else if(document.body.classList.contains("talk")) setTalk(false); });
+  $("#swapBtn").onclick=()=>switchMode(mode==="rec"?"avatar":"rec");
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&mgr.label) closeManager(); });
+  window.addEventListener("pageshow",e=>{ if(e.persisted) location.reload(); });    // вернулись кнопкой «назад» — словарь мог измениться на другой странице
 
 
   // ================= синхронизация словаря между устройствами (Supabase) =================
@@ -1506,13 +1469,16 @@ const RSL=(function(){
     status(msg,kind){ const el=$("#syncStatus"); el.textContent=msg; el.style.color=kind==="bad"?"var(--danger)":kind==="warn"?"var(--warn)":""; },
     render(){
       const u=this.user; $("#syncOut").style.display=u?"none":""; $("#syncIn").style.display=u?"":"none";
-      if(u) $("#syncWho").textContent=u.email||"аккаунт";
+      if(u) $("#syncWho").textContent=u.email||"аккаунт"; else this.askNew(false);
     },
     lib(){
       if(this.client) return Promise.resolve(this.client);
       return this.libP||(this.libP=(window.supabase?Promise.resolve():loadScript(SB_LOCAL).catch(()=>loadScript(SB_CDN))).then(()=>{
         this.client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"rsl_sb_auth"}});
-        this.client.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>this.setUser(session?session.user:null),0); });
+        this.client.auth.onAuthStateChange((ev,session)=>{ setTimeout(()=>{
+          this.setUser(session?session.user:null);
+          if(ev==="PASSWORD_RECOVERY"&&session){ this.askNew(true,"Ссылка из письма сработала. Придумай новый пароль и нажми «Сохранить пароль»."); this.reveal(); }
+        },0); });
         return this.client;
       }).catch(e=>{ this.libP=null; throw e; }));
     },
@@ -1520,8 +1486,14 @@ const RSL=(function(){
       try{ const v=storeOK?await Store.metaGet("sync"):null; if(v&&Array.isArray(v.tombs)) this.st=v; }catch(e){}
       this.render();
       let had=false; try{ had=!!localStorage.getItem("rsl_sb_auth"); }catch(e){}
+      const hash=location.hash||"";      // сюда возвращает ссылка из письма для сброса пароля
+      if(/[#&]error(_code|_description)?=/.test(hash)){
+        try{ window.history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+        this.reveal(); this.status("Ссылка из письма устарела или уже использована. Нажми «Забыли пароль?» ещё раз и открой новое письмо.","bad");
+      }else if(/[#&]access_token=/.test(hash)) had=true;
       if(had) this.lib().catch(()=>this.status("Нет связи с облаком — словарь работает на устройстве, синхронизация позже","warn"));
     },
+    reveal(){ const el=$("#syncBox"); if(el&&PAGE==="base") setTimeout(()=>el.scrollIntoView({block:"start"}),0); },
     saveSt(){ return storeOK?Store.metaSet("sync",this.st).catch(()=>{}):Promise.resolve(); },
     setUser(u){
       const was=this.user&&this.user.id; this.user=u; this.render();
@@ -1610,6 +1582,9 @@ const RSL=(function(){
       if(c==="email_not_confirmed"||/not confirmed/i.test(m)) return "почта ещё не подтверждена — открой письмо от Supabase, нажми ссылку в нём и войди снова";
       if(c==="user_already_exists"||/already registered/i.test(m)) return "такой аккаунт уже есть — нажми «Войти»";
       if(c==="over_email_send_rate_limit"||/rate limit/i.test(m)) return "слишком много попыток — подожди несколько минут";
+      if(c==="same_password"||/different from the old/i.test(m)) return "новый пароль совпадает со старым — значит, старый ты помнишь, это он и есть";
+      if(c==="reauthentication_needed"||c==="current_password_required"||/reauthentication/i.test(m)) return "нужен свежий вход — нажми «Выйти», потом «Забыли пароль?»";
+      if(c==="session_not_found"||c==="session_expired"||/session.*(missing|expired|not found)/i.test(m)) return "вход на этом устройстве устарел — нажми «Выйти», потом «Забыли пароль?»";
       if(c==="weak_password"||/at least \d+ char/i.test(m)) return "пароль слишком короткий — нужно минимум 6 символов";
       if(/failed to fetch|networkerror|load failed/i.test(m)) return "нет связи с сервером — проверь интернет";
       return m;
@@ -1633,13 +1608,40 @@ const RSL=(function(){
         const c=await this.lib(), {data,error}=await c.auth.signUp(Object.assign({options:{emailRedirectTo:location.origin+location.pathname}},cr)); if(error) throw error;
         if(data.session){ $("#syncPass").value=""; return; }
         if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){ this.status("Такой аккаунт уже есть — нажми «Войти»","warn"); return; }
-        this.status("Аккаунт создан. На почту отправлено письмо: открой его и нажми ссылку подтверждения (страница после нажатия может не открыться — это нормально). Потом вернись сюда и нажми «Войти».","warn");
+        this.status("Аккаунт создан. На почту отправлено письмо: открой его и нажми ссылку подтверждения. Потом вернись сюда и нажми «Войти».","warn");
       }catch(e){ this.status("Не удалось создать аккаунт: "+this.msg(e),"bad"); }
+    },
+    async forgot(){      // письмо со ссылкой: ссылка возвращает на эту же страницу, и приложение спрашивает новый пароль
+      const email=$("#syncEmail").value.trim();
+      if(!/^\S+@\S+\.\S+$/.test(email)){ this.status("Впиши почту, на которую создан аккаунт, и нажми «Забыли пароль?» ещё раз","bad"); $("#syncEmail").focus(); return; }
+      this.status("Отправляю письмо…");
+      try{
+        const c=await this.lib(), {error}=await c.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) throw error;
+        this.status("Письмо отправлено на "+email+" (если такой аккаунт есть). Открой его на этом же устройстве и нажми ссылку — приложение попросит новый пароль. Письмо идёт до пары минут; загляни в «Спам».","warn");
+      }catch(e){ this.status("Не удалось отправить письмо: "+this.msg(e),"bad"); }
+    },
+    askNew(on,msg){     // подсказка живёт рядом с полем: строку состояния ниже перезаписывает синхронизация
+      $("#syncNewBox").style.display=on?"":"none"; $("#syncNewPass").value=""; this.newHint(msg||"Новый пароль заменит старый на всех устройствах.");
+      if(on) setTimeout(()=>$("#syncNewPass").focus(),0);
+    },
+    newHint(msg,bad){ const el=$("#syncNewHint"); el.textContent=msg; el.style.color=bad?"var(--danger)":""; },
+    async saveNew(){
+      const password=$("#syncNewPass").value;
+      if(password.length<6){ this.newHint("Пароль — минимум 6 символов","bad"); return; }
+      this.newHint("Сохраняю пароль…");
+      try{
+        const c=await this.lib(), {error}=await c.auth.updateUser({password}); if(error) throw error;
+        this.askNew(false); this.status("Пароль изменён. На других устройствах входи уже с новым."); toast("Пароль изменён");
+      }catch(e){ this.newHint("Не удалось сменить пароль: "+this.msg(e),"bad"); }
     },
     async logout(){ try{ const c=await this.lib(); await c.auth.signOut(); }catch(e){} this.setUser(null); }
   };
   $("#syncForm").addEventListener("submit",e=>{ e.preventDefault(); Sync.login(); });
   $("#syncSignup").onclick=()=>Sync.signup();
+  $("#syncForgot").onclick=()=>Sync.forgot();
+  $("#syncPassBtn").onclick=()=>Sync.askNew($("#syncNewBox").style.display==="none");
+  $("#syncNewCancel").onclick=()=>Sync.askNew(false);
+  $("#syncNewForm").addEventListener("submit",e=>{ e.preventDefault(); Sync.saveNew(); });
   $("#syncNow").onclick=()=>Sync.run();
   $("#syncOutBtn").onclick=()=>Sync.logout();
   window.addEventListener("online",()=>Sync.soon());
@@ -1756,9 +1758,9 @@ const RSL=(function(){
   const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if("serviceWorker" in navigator&&!local&&window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-  renderSentence(); renderHistory(); idleText(); renderAll();
+  renderSentence(); renderAll(); switchMode(mode);
   init();
-  window.__rsl={get dataset(){ return dataset; },get base(){ return baseSet; },get tokens(){ return tokens; },S,seg,Sync,VM};   // для отладки из консоли
+  window.__rsl={get dataset(){ return dataset; },get base(){ return baseSet; },get tokens(){ return tokens; },get mode(){ return mode; },get camOn(){ return camOn; },get hands(){ return nHands; },page:PAGE,S,seg,Sync,VM};   // для отладки из консоли
 })();
 </script>
 </body>
