@@ -14,17 +14,23 @@
 <title>База жестов — словарь переводчика</title>
 <style>
   :root{
+    color-scheme:dark;
     --bg:#0f1220; --panel:#181c2e; --panel2:#20253b; --line:#2c3350;
-    --text:#e8ecf6; --muted:#a3acc8; --accent:#6c8cff; --accent2:#46d39a;
-    --warn:#ffb347; --danger:#ff6b81; --rec:#ff5470;
+    --text:#f2f3f7; --muted:#a3acc8; --accent:#0a84ff; --accent2:#30d158;
+    --tint:#4da3ff; --fill:rgba(120,126,156,.24); --fill2:rgba(120,126,156,.38); --hair:rgba(255,255,255,.09);
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --warn:#ff9f0a; --danger:#ff453a; --rec:#ff453a;
   }
   *{box-sizing:border-box}
-  body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text)}
-  header{padding:10px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px}
-  header h1{font-size:18px; margin:0; font-weight:650; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased}
+  header{padding:8px 16px; min-height:56px; border-bottom:.5px solid var(--hair); display:flex; align-items:center; gap:10px; background:rgba(15,18,32,.82); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px)}
+  header h1{font-size:20px; margin:0; font-weight:700; letter-spacing:-.02em; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  header button, header a.btn{min-height:38px; border-radius:999px; font-size:15px; padding:0 14px}
+  header #swapBtn{width:40px; padding:0}
+  header #toTr{order:-1; margin-left:-8px; padding:0 8px 0 2px; gap:2px; font-size:17px; font-weight:400}
   [data-page=tr] .base-only, [data-page=base] .tr-only{display:none !important}
   .wrap{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr); gap:16px; padding:16px 20px; align-items:start}
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px}
+  .card{background:var(--panel); border:.5px solid var(--hair); border-radius:16px; padding:14px}
 
   /* --- видео --- */
   .stage{position:relative; background:#000; border-radius:12px; overflow:hidden; aspect-ratio:var(--ar,4/3)}
@@ -49,8 +55,8 @@
   .pred.empty{display:none}
   .pred{right:auto; max-width:calc(100% - 82px)}
   body.cam-on #startBtn, body.cam-wait #startBtn, body:not(.cam-on) #stopBtn{display:none}
-  #startBtn{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; font-size:17px; padding:14px 22px; white-space:nowrap}
-  .flip{position:absolute; right:12px; bottom:12px; z-index:6; width:48px; height:48px; min-height:0; padding:0; border-radius:50%; background:rgba(0,0,0,.6); font-size:20px}
+  #startBtn{position:absolute; left:50%; top:50%; margin:-25px 0 0 -120px; width:240px; z-index:6; min-height:50px; border-radius:999px; font-size:17px}
+  .flip{position:absolute; right:12px; bottom:12px; z-index:6; width:46px; height:46px; min-height:0; padding:0; border-radius:50%; background:rgba(40,42,54,.62); color:#fff; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px)} .flip .ic{width:22px; height:22px}
   .badge.fade{animation:bfade .5s 1.8s forwards} @keyframes bfade{to{opacity:0; visibility:hidden}}
   /* три лучших варианта */
   .cands{position:absolute; right:12px; top:12px; z-index:5; display:none; flex-direction:column; gap:7px; min-width:180px; max-width:60%; background:rgba(0,0,0,.66); padding:10px 12px; border-radius:12px; backdrop-filter:blur(4px); font-size:13.5px}
@@ -71,31 +77,39 @@
   .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
   .row + .row{margin-top:10px}
   .stagecard > .row{margin-top:12px}
-  button{background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:9px 13px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer; transition:border-color .15s, background .15s}
-  a.btn{display:inline-flex; align-items:center; justify-content:center; background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:9px 13px; border-radius:10px; font-size:14px; text-decoration:none; white-space:nowrap}
-  a.btn.primary{background:var(--accent); border-color:var(--accent); color:#0a0f22; font-weight:650}
-  a.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-  button:hover, a.btn:hover{border-color:var(--accent)}
-  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-  button.primary{background:var(--accent); border-color:var(--accent); color:#0a0f22; font-weight:650}
-  button.good{background:var(--accent2); border-color:var(--accent2); color:#06231a; font-weight:650}
-  button.rec{background:var(--rec); border-color:var(--rec); color:#2a0712; font-weight:650}
-  button.ghost{background:transparent}
-  button.danger{border-color:var(--danger); color:var(--danger)}
-  button:disabled{opacity:.4; cursor:not-allowed}
-  input[type=text], input[type=email], input[type=password], select{background:#10131f; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 11px; font:inherit; font-size:14px}
+  /* --- кнопки в духе iPhone: без рамок, скруглённые, цвет = роль; нажатие — лёгкое сжатие --- */
+  button, a.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 16px; border:0; border-radius:12px; background:var(--fill); color:var(--text);
+    font:inherit; font-size:16px; font-weight:600; letter-spacing:-.01em; line-height:1.15; text-decoration:none; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; touch-action:manipulation;
+    transition:transform 140ms var(--ease-out), opacity 140ms var(--ease-out), filter 140ms ease, background-color 140ms ease}
+  button:active:not(:disabled), a.btn:active{transform:scale(.97); opacity:.72}
+  @media (hover:hover) and (pointer:fine){ button:hover:not(:disabled), a.btn:hover{filter:brightness(1.14)} button.ghost:hover:not(:disabled){background:var(--fill)} }
+  button:focus-visible, a.btn:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .chip:focus-visible{outline:2px solid var(--tint); outline-offset:2px}
+  .ic{width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round} .ic.solid{fill:currentColor; stroke-width:1.5}
+  button.primary, a.btn.primary{background:var(--accent); color:#fff}                  /* главное действие */
+  button.good{background:var(--accent2); color:#04210f}
+  button.rec{background:var(--rec); color:#fff}                                           /* запись */
+  button.tint{background:rgba(10,132,255,.2); color:var(--tint)}                          /* второстепенное действие */
+  button.ghost, a.btn.ghost{background:transparent; color:var(--tint); padding:0 10px; font-weight:500}   /* «текстовая» кнопка */
+  button.danger{background:rgba(255,69,58,.18); color:#ff6a61; padding:0 16px; font-weight:600}          /* удаление */
+  button:disabled{opacity:.35; cursor:default}
+  input[type=text], input[type=email], input[type=password], select{background:var(--fill); color:var(--text); border:0; border-radius:12px; min-height:44px; padding:0 14px; font:inherit; font-size:17px}
+  input::placeholder{color:rgba(235,238,250,.4)}
+  select{-webkit-appearance:none; appearance:none; padding-right:34px; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23a3acc8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-size:12px 8px}
   input[type=text], input[type=email], input[type=password]{min-width:140px; flex:1}
   input[type=range]{accent-color:var(--accent); flex:1; min-width:120px}
   h3{margin:2px 0 10px; font-size:13px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px}
   .hint{color:var(--muted); font-size:13px; line-height:1.55}
   .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
-  .chip{background:var(--panel2); border:1px solid var(--line); border-radius:20px; padding:6px 10px; font-size:13px; display:inline-flex; align-items:center; gap:8px; color:var(--text)}
+  .chip{background:var(--fill); border:0; border-radius:999px; min-height:36px; padding:0 13px; font-size:15px; font-weight:500; letter-spacing:0; display:inline-flex; align-items:center; gap:8px; color:var(--text)}
+  .chip .chip{min-height:0; font-weight:500}
   button.chip{cursor:pointer}
   .chip b{color:var(--accent2)} .chip .t{font-size:11px; color:var(--muted)}
-  .chip .x{background:none; border:0; padding:0 2px; color:var(--danger); font-weight:700; opacity:.75; min-height:0} .chip .x:hover{opacity:1}
+  .chip .x{position:relative; width:22px; height:22px; min-height:0; padding:0; margin-right:-5px; border-radius:50%; background:var(--fill2); color:var(--text); font-size:10px; font-weight:700; opacity:.8}
+  .chip .x::after{content:""; position:absolute; inset:-9px}
   .sentence{min-height:2.7em; max-height:30vh; overflow:auto; background:#10131f; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; font-size:clamp(24px,4.4vw,40px); font-weight:650; line-height:1.2; word-break:break-word}
   .sentence:empty::before{content:"Покажи жест — здесь появится текст"; color:var(--muted); font-size:15px; font-weight:400}
-  .acts{margin-top:10px; flex-wrap:nowrap} .acts button{flex:1 1 0; min-width:0; min-height:52px; padding:9px 6px; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .acts{margin-top:10px; flex-wrap:nowrap} .acts button{flex:1 1 0; min-width:0; min-height:50px; padding:0 8px; border-radius:14px; font-size:17px}
+  .acts button span{min-width:0; overflow:hidden; text-overflow:ellipsis}
   .acts #spaceBtn{flex:0 0 56px}
   .empty{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding:12px 14px; border:1px solid var(--warn); border-radius:12px; font-size:15px}
   .avbox{position:relative; background:#10131f; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:1/1}
@@ -107,17 +121,22 @@
   .countbig{font-size:13px; color:var(--accent2); font-weight:650}
   .slider{display:flex; align-items:center; gap:10px; margin-top:10px} .slider label{font-size:13px; color:var(--muted); min-width:170px}
   .slider .val{font-size:12px; color:var(--muted); min-width:52px; text-align:right; font-variant-numeric:tabular-nums}
-  .check{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px} .check input{width:18px; height:18px; accent-color:var(--accent)}
+  /* переключатели вместо галочек */
+  .check{display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; gap:14px; margin-top:0; padding:9px 0; font-size:15px; line-height:1.3; border-top:.5px solid var(--hair); cursor:pointer}
+  .check input{-webkit-appearance:none; appearance:none; flex:none; position:relative; width:51px; height:31px; margin:0; border-radius:31px; background:rgba(120,126,156,.4); cursor:pointer; transition:background-color 200ms ease}
+  .check input::before{content:""; position:absolute; left:2px; top:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.3); transition:transform 220ms var(--ease-out)}
+  .check input:checked{background:var(--accent2)} .check input:checked::before{transform:translateX(20px)}
+  .slider + .check{margin-top:12px}
   details.settings{margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#141829}
   details.settings summary{cursor:pointer; font-size:14px; font-weight:600}
   .barwrap{height:6px; background:#10131f; border-radius:6px; overflow:hidden; margin-top:8px}
   .bar{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .15s}
 
   /* --- уведомления --- */
-  .toast{position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); z-index:90; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(92vw,580px); padding:12px 16px; border-radius:12px; background:#0b0e1a; border:1px solid var(--line); font-size:15px; line-height:1.4; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .toast{position:fixed; left:50%; bottom:22px; transform:translate(-50%,12px); z-index:90; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(92vw,580px); padding:12px 16px; border-radius:18px; background:rgba(34,37,52,.94); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid var(--hair); font-size:15px; line-height:1.4; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 8px 30px rgba(0,0,0,.5)}
   .toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto}
   .toast.ok{border-color:var(--accent2)} .toast.warn{border-color:var(--warn)} .toast.bad{border-color:var(--danger)}
-  .toast button{padding:5px 10px; min-height:0; white-space:nowrap}
+  .toast button{min-height:32px; padding:0 12px; border-radius:999px; font-size:14px; background:rgba(10,132,255,.2); color:var(--tint)}
   [data-page=tr] .toast{bottom:auto; top:58px}
 
   /* --- окно записей слова --- */
@@ -128,7 +147,7 @@
   .tile{background:#10131f; border:1px solid var(--line); border-radius:12px; padding:6px}
   .tile canvas{width:100%; aspect-ratio:1; display:block}
   .tile .row{justify-content:space-between; flex-wrap:nowrap} .tile .t{font-size:11px; color:var(--muted)}
-  .tile .x{padding:2px 8px; min-height:0; color:var(--danger); border-color:transparent; background:none}
+  .tile .x{width:26px; height:26px; min-height:0; padding:0; border-radius:50%; background:var(--fill2); color:var(--text); font-size:11px; font-weight:700}
 
   /* --- телефон: видео закреплено сверху, кнопки крупнее --- */
   @media (max-width:900px){
@@ -136,13 +155,14 @@
     .stagecard{position:sticky; top:0; z-index:20; padding:8px; border-radius:0 0 14px 14px; margin:-10px -10px 0; border-top:0}
     .stage{aspect-ratio:auto; height:34vh}
     .stage canvas{object-fit:contain}
-    button, a.btn{min-height:44px; padding:10px 14px; font-size:15px}
-    input[type=text], input[type=email], input[type=password], select{min-height:44px; font-size:16px}
-    header{padding:8px 10px} header h1{font-size:17px}
+    header button, header a.btn{min-height:44px} header #swapBtn{width:44px}
+    header{padding:6px 10px}
     .stagecard > .row{margin-top:8px}
     .slider{flex-wrap:wrap} .slider label{min-width:0; flex:1 0 100%}
     .countdown .num{font-size:84px}
-    .acts button{font-size:15px}
+    .acts button{flex-direction:column; gap:4px; min-height:60px; padding:0 4px; border-radius:16px; font-size:12px; font-weight:500; letter-spacing:0} .acts .ic{width:24px; height:24px}
+    .acts #spaceBtn{font-size:22px}
+    #syncForm input{flex:1 0 100%}
     .pred b{font-size:22px} .pred{min-height:44px; padding:8px 12px}
   }
   /* --- база: пока камера выключена, её окно не занимает место — кнопка «Записать» включает камеру сама --- */
@@ -155,21 +175,20 @@
   body[data-page=tr] .stage{flex:1; min-height:0; aspect-ratio:auto; height:auto}
   body[data-page=tr] .stage canvas{object-fit:contain}
   body[data-page=tr] .panel{flex:none; padding:10px}
-  body[data-page=tr] #swapBtn{font-size:20px; line-height:1; padding:8px 16px}
   body[data-page=tr][data-mode=avatar] .stagecard{display:none}
   body[data-page=tr][data-mode=avatar] .panel{flex:1; min-height:0; display:flex; flex-direction:column}
   body[data-page=tr] #modeAvatar.active{display:flex; flex-direction:column; gap:10px; flex:1; min-height:0}
   body[data-page=tr] .avbox{flex:1; min-height:0; aspect-ratio:auto}
-  body[data-page=tr] #avatarPlayBtn{font-size:18px; padding:9px 20px}
+  #avatarPlayBtn{width:44px; padding:0; border-radius:50%} #avatarPlayBtn .ic{margin-left:2px}
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
 </style>
 </head>
 <body data-page="base" data-mode="teach">
 <header>
-  <h1 id="pgTitle">🤟 База жестов</h1>
-  <button class="primary tr-only" id="swapBtn" type="button" aria-label="Сменить направление перевода" title="Сменить направление перевода">⇄</button>
-  <a class="btn tr-only" id="toBase" href="./">📚 База</a>
-  <a class="btn primary base-only" id="toTr" href="./">← Переводчик</a>
+  <h1 id="pgTitle">База жестов</h1>
+  <button class="primary tr-only" id="swapBtn" type="button" aria-label="Сменить направление перевода" title="Сменить направление перевода"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12m0 0-3.5-3.5M18 8l-3.5 3.5M18 16H6m0 0 3.5-3.5M6 16l3.5 3.5"/></svg></button>
+  <a class="btn tr-only" id="toBase" href="./"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14.5H7.5A2.5 2.5 0 0 0 5 20V5.5Z"/><path d="M5 20a2.5 2.5 0 0 0 2.5 1H19"/></svg>База</a>
+  <a class="btn ghost base-only" id="toTr" href="./"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>Переводчик</a>
 </header>
 
 <div class="wrap">
@@ -182,11 +201,11 @@
       <div class="recdot" id="recDot"><span class="d"></span><span id="recText">запись</span></div>
       <div class="countdown" id="countdown"><span class="num" id="cdNum">3</span><span class="lbl" id="cdLbl">приготовься…</span></div>
       <div class="pred" id="predBox"><span class="idle" id="predIdle"></span><b id="predLabel" style="display:none"></b><span class="conf" id="predConf"></span></div>
-      <button class="primary" id="startBtn" type="button">▶ Включить камеру</button>
-      <button class="flip" id="flipBtn" type="button" style="display:none" aria-label="Другая камера" title="Другая камера">🔄</button>
+      <button class="primary" id="startBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9A2 2 0 0 1 5.5 7h2.3l1.6-2.2h5.2L16.2 7h2.3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V9Z"/><circle cx="12" cy="13" r="3.3"/></svg>Включить камеру</button>
+      <button class="flip" id="flipBtn" type="button" style="display:none" aria-label="Другая камера" title="Другая камера"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 11A7.6 7.6 0 0 0 6 7.2M4.5 13A7.6 7.6 0 0 0 18 16.8"/><path d="M5.5 3.5v4h4M18.5 20.5v-4h-4"/></svg></button>
     </div>
     <div class="meter base-only" title="Шкала движения руки. Отметки — пороги «покой» и «начало жеста»"><div class="fill" id="mFill"></div><i id="mStill" style="left:-10px"></i><i id="mStart" style="left:-10px"></i></div>
-    <div class="row base-only"><button id="stopBtn" class="ghost" type="button" disabled>■ Выключить камеру</button></div>
+    <div class="row base-only"><button id="stopBtn" class="ghost" type="button" disabled><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>Выключить камеру</button></div>
   </div>
 
   <div class="card panel">
@@ -195,10 +214,10 @@
       <div class="sentence" id="sentence" aria-live="polite"></div>
       <div class="empty" id="emptyHint" style="display:none"><span>В словаре пока нет жестов — переводить нечего.</span><a class="btn primary" href="./">＋ Добавить жесты</a></div>
       <div class="row acts">
-        <button id="speakBtn" type="button">🔊 Озвучить</button>
-        <button id="backBtn" type="button">⌫ Слово</button>
+        <button id="speakBtn" class="tint" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6v4.8h3.2l4.3 3.6V6L7.2 9.6H4Z"/><path d="M15.2 9.3a3.8 3.8 0 0 1 0 5.4M17.8 6.8a7.3 7.3 0 0 1 0 10.4"/></svg><span>Озвучить</span></button>
+        <button id="backBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.3L3 12l6.3-6.5Z"/><path d="m12 9.6 4.8 4.8m0-4.8L12 14.4"/></svg><span>Слово</span></button>
         <button id="spaceBtn" type="button" style="display:none" title="Пробел: закончить слово из букв" aria-label="Пробел: закончить слово из букв">␣</button>
-        <button id="newBtn" type="button">✕ Стереть</button>
+        <button id="newBtn" class="danger" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 11.6A1.6 1.6 0 0 0 8.9 20h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10 11v5.5M14 11v5.5"/></svg><span>Стереть</span></button>
       </div>
     </div>
 
@@ -212,7 +231,7 @@
       <div class="chips scroll" id="avatarWords"></div>
       <div class="row">
         <input type="text" id="avatarInput" placeholder="введите слово или фразу" aria-label="Слово или фраза" enterkeyhint="go" />
-        <button class="primary" id="avatarPlayBtn" type="button" aria-label="Показать жест" title="Показать жест">▶</button>
+        <button class="primary" id="avatarPlayBtn" type="button" aria-label="Показать жест" title="Показать жест"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg></button>
       </div>
       <div class="hint" id="avatarPlan"></div>
     </div>
@@ -233,7 +252,7 @@
       <div class="barwrap"><div class="bar" id="capBar"></div></div>
       <div class="hint" style="margin-top:8px">После отсчёта покажи жест один раз. Чтобы слово узнавалось надёжно, нужно 8–15 записей.</div>
       <details class="settings" id="ideas">
-        <summary>💡 Какие слова записать</summary>
+        <summary>Какие слова записать</summary>
         <div class="row" style="margin-top:10px"><select id="catSelect" aria-label="Тема"></select></div>
         <div class="chips" id="starters"></div>
       </details>
@@ -242,7 +261,7 @@
       <div id="chips"><span class="muted" style="font-size:13px">пока пусто</span></div>
       <div class="hint" id="storeInfo" style="margin-top:10px"></div>
 
-      <h3 id="syncBox">☁ Аккаунт</h3>
+      <h3 id="syncBox">Аккаунт</h3>
       <div id="syncOut">
         <div class="hint">Один аккаунт на компьютере и на телефоне — словарь общий. Записи видны только тебе.</div>
         <form id="syncForm" class="row" style="margin-top:10px">
@@ -254,7 +273,7 @@
         </form>
       </div>
       <div id="syncIn" style="display:none">
-        <div class="row"><span style="font-size:14px"><b id="syncWho"></b></span><button type="button" id="syncNow" class="ghost" title="Синхронизировать сейчас" aria-label="Синхронизировать сейчас">⟳</button><button type="button" id="syncPassBtn" class="ghost">Сменить пароль</button><button type="button" id="syncOutBtn" class="ghost">Выйти</button></div>
+        <div class="row"><span style="font-size:14px"><b id="syncWho"></b></span><button type="button" id="syncNow" class="ghost" title="Синхронизировать сейчас" aria-label="Синхронизировать сейчас"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 11A7.6 7.6 0 0 0 6 7.2M4.5 13A7.6 7.6 0 0 0 18 16.8"/><path d="M5.5 3.5v4h4M18.5 20.5v-4h-4"/></svg></button><button type="button" id="syncPassBtn" class="ghost">Сменить пароль</button><button type="button" id="syncOutBtn" class="ghost">Выйти</button></div>
         <div id="syncNewBox" style="display:none">
           <form id="syncNewForm" class="row" style="margin-top:10px">
             <input type="password" id="syncNewPass" placeholder="новый пароль, от 6 символов" autocomplete="new-password" aria-label="Новый пароль" />
@@ -267,7 +286,7 @@
       <div class="hint" id="syncStatus" style="margin-top:8px" aria-live="polite"></div>
 
       <details class="settings" id="more" style="margin-top:22px">
-        <summary>⚙ Ещё: настройки, файл словаря, справка</summary>
+        <summary>Ещё: настройки, файл словаря, справка</summary>
         <h3 style="margin-top:14px">Распознавание</h3>
         <div class="slider"><label for="s_conf">Порог уверенности</label><input type="range" id="s_conf" data-key="conf" min="40" max="90"><span class="val"></span></div>
         <div class="slider"><label for="s_strict">Строгость к незнакомым движениям</label><input type="range" id="s_strict" data-key="strict" min="60" max="160" step="5"><span class="val"></span></div>
@@ -283,7 +302,7 @@
         <div class="row" style="margin-top:12px"><button id="resetBtn" class="ghost" type="button">Сбросить настройки</button></div>
 
         <details class="settings" id="vmBox" style="display:none">
-          <summary>🎞 Видеомодель Slovo: 1000 слов без своих записей</summary>
+          <summary>Видеомодель Slovo: 1000 слов без своих записей</summary>
           <div class="hint" style="margin-top:8px">Готовая нейросеть авторов набора Slovo. Смотрит на всё видео, раз в ~2 секунды выдаёт одно слово. В кадре должны быть лицо, плечи и руки. Тяжёлая: нужна видеокарта, на слабом компьютере будет запаздывать. Свой словарь продолжает работать и имеет приоритет.</div>
           <label class="check"><input type="checkbox" data-key="video"> Включить видеомодель</label>
           <div class="slider"><label for="s_vconf">Принимать слово от</label><input type="range" id="s_vconf" data-key="vconf" min="15" max="90" step="5"><span class="val"></span></div>
@@ -298,9 +317,9 @@
 
         <h3>Файл словаря</h3>
         <div class="row">
-          <button id="exportBtn" class="ghost" type="button">⬇ Экспорт (.json)</button>
-          <button id="importBtn" class="ghost" type="button">⬆ Импорт</button>
-          <button id="clearBtn" class="danger ghost" type="button">Очистить всё</button>
+          <button id="exportBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.5h14"/></svg>Экспорт</button>
+          <button id="importBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5v-11m0 0-4 4m4-4 4 4M5 19.5h14"/></svg>Импорт</button>
+          <button id="clearBtn" class="danger" type="button">Очистить всё</button>
           <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
         </div>
 
@@ -316,10 +335,10 @@
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="card mcard">
-    <div class="row"><h3 id="mTitle" style="margin:0">Записи слова</h3><button id="mClose" class="ghost" type="button" style="margin-left:auto">✕ Закрыть</button></div>
+    <div class="row"><h3 id="mTitle" style="margin:0">Записи слова</h3><button id="mClose" class="ghost" type="button" style="margin-left:auto; font-weight:600">Готово</button></div>
     <div class="hint" style="margin-top:8px">Каждая плитка — одна запись. Удали те, где жест показан неверно или рука была видна плохо.</div>
     <div class="tiles" id="mTiles"></div>
-    <div class="row"><button class="rec" id="mMore" type="button">● Записать ещё</button><button class="danger ghost" id="mDelAll" type="button">Удалить слово целиком</button></div>
+    <div class="row"><button class="rec" id="mMore" type="button">● Записать ещё</button><button class="danger" id="mDelAll" type="button">Удалить слово</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" style="display:none"></button></div>
