@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src data:; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sälem · Фразы на РЖЯ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijg4IDI4OSA0OTYgNDk2IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTw6RsZW0iPjx0aXRsZT5Tw6RsZW08L3RpdGxlPgogCiA8cmVjdCB4PSI4OCIgeT0iMjg5IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExOCIgZmlsbD0iI0M5REREMiIvPgogPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzM2IDUzNykgc2NhbGUoMSkgdHJhbnNsYXRlKC0zMzYgLTUzNykiPgogPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSI+PHBhdGggY2xhc3M9IndhdmUiIGZpbGw9IiMyMTRGNDMiIHRyYW5zZm9ybT0icm90YXRlKDAgMzQyIDY2MykiIGQ9Ik0yMzggNjcwIEwxNTYgNTMzIEMxMzUgNDk1IDE3NiA0NzQgMTk3IDUwMyBMMjMzIDU1NCBRMjQ3IDU2NiAyNDAgNTQ5IEwxOTAgNDUyIEMxNzAgNDEwIDIyMCAzOTMgMjM5IDQyNCBMMjg0IDUxNiBRMjk0IDUyOCAyOTAgNTEwIEwyNTUgMzk1IEMyNDMgMzUzIDI5OCAzMzcgMzExIDM3NyBMMzQ0IDQ5MyBRMzU0IDUwOSAzNTAgNDg0IEwzMzQgNDAxIEMzMjcgMzYyIDM4MSAzNTAgMzg5IDM5MiBRNDE2IDU0NCA0MjggNTU4IFE0MzMgNTY1IDQ0MCA1NTcgQzQ2MCA1MzMgNDgwIDUwOSA1MDcgNTE5IEM1MjUgNTI1IDUzMiA1NDMgNTE4IDU2MSBRNDc0IDYxNyA0NTQgNjY1IEM0MTYgNzUzIDI4NyA3NTkgMjM4IDY3MFoiLz48L2c+CiA8cGF0aCBjbGFzcz0ibGluZXMiIG9wYWNpdHk9IjEiIGQ9Ik00MjkgNDEwIFE0NzQgNDIxIDQ4NSA0NjkgTTQ1MCAzODEgUTQ5NyAzOTIgNTA4IDQ0MCBNMTY5IDYyNSBRMTczIDY2OSAyMTUgNjg3IE0xNDMgNjQ5IFExNTEgNjkzIDE5NSA3MTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIxNEY0MyIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogPC9zdmc+">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;font:16px/1.4 system-ui,sans-serif;color:#f5f8ff;background:#101825;--dim:#b2c2d6;--mint:#78ebcd;--line:#33445b;--panel:#1a273b}
+body{margin:0} main{max-width:760px;margin:auto;padding:16px 16px max(28px,env(safe-area-inset-bottom))}
+h1,h2,p{margin:0} h1{font-size:clamp(21px,5.4vw,28px);letter-spacing:-.6px} h2{font-size:18px}
+header,.bar,form,.controls{display:flex;align-items:center;gap:9px} header,.bar{justify-content:space-between}
+header{margin-bottom:14px}header small,.label{color:var(--mint);font-weight:650;letter-spacing:1.5px;font-size:11px;text-transform:uppercase}
+small,.hint,summary{color:var(--dim);font-size:14px}
+button,select,input,a{border-radius:13px;border:1px solid var(--line);background:var(--panel);min-height:46px;color:inherit;font:inherit;font-weight:570;padding:9px 13px;cursor:pointer;text-decoration:none}
+button:active{transform:scale(.98)}:focus-visible{outline:3px solid #91ceff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default} .primary{background:var(--mint);border-color:transparent;color:#0d2931}
+input[type=text]{width:100%;min-width:0;font-weight:400;cursor:text;background:#111b2b} form{margin:12px 0}
+#stage{position:relative;border:1px solid #36506a;border-radius:21px;background:radial-gradient(ellipse at 50% 105%,#214354,#152439 85%);display:grid;place-items:center;overflow:hidden}
+#message,#film{width:100%;height:clamp(215px,37dvh,400px)}
+#film{object-fit:contain;background:#080f19}
+#message{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:13px;padding:18px;overflow:auto}
+#message strong{font-size:clamp(21px,5vw,30px);line-height:1.18;letter-spacing:-.5px;overflow-wrap:anywhere;max-width:100%;max-height:52%;overflow:auto}
+#message p{color:#c1d3e4;font-size:15px;max-width:370px}
+svg{display:block;stroke:var(--mint);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#caption{padding:11px;text-align:center;font-size:18px;overflow-wrap:anywhere}
+.controls{margin-top:10px;flex-wrap:wrap}.controls>*{flex:1;font-size:15px;padding:8px}
+#status{font-size:14px;min-height:21px;color:var(--mint);margin:8px 0 14px;overflow-wrap:anywhere}
+#list{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+#list button{border-radius:22px;padding:9px 14px;font-size:15px;overflow-wrap:anywhere;text-align:left;max-width:100%;font-weight:500}
+#list .has{border-color:#468c84;color:var(--mint)} #list .selected{background:#304962;border-color:#b8cfe9}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}summary{padding:7px 0;cursor:pointer}
+details p{margin:10px 0;color:var(--dim);font-size:15px}
+.danger{color:#ffb4b1}dialog{width:min(460px,94vw);max-height:92dvh;background:#172438;color:inherit;border-radius:20px;border:1px solid #3b5066;padding:16px}
+dialog::backdrop{background:#060b14c9}dialog h2{overflow-wrap:anywhere}dialog p,dialog label{display:block;margin:11px 0;font-size:15px}
+input[type=file]{width:100%;font-size:14px;padding:8px}input[type=checkbox]{min-height:auto;width:20px;height:20px;vertical-align:middle;accent-color:var(--mint)}
+#preview{display:block;width:100%;max-height:32dvh;background:#09131e;border-radius:10px}#error{color:#ffbcad}
+#save{width:100%} #back{font-size:14px;display:grid;place-items:center}
+@media(max-width:370px){main{padding:12px}.controls>*{font-size:14px;padding:7px 4px}#list button{font-size:14px;padding:8px 11px}}
+#tryClips{width:100%;margin:0 0 13px;color:var(--mint);background:#1c3441;border-color:#3b645f}
+#review::backdrop{background:#101825}#review{width:min(690px,96vw)}
+#sample{background:#08131f;width:100%;height:min(45dvh,430px);object-fit:contain;border-radius:14px}
+#result{font-weight:650;font-size:19px;overflow-wrap:anywhere}
+#review .bar{margin-bottom:10px}#review .controls button{white-space:normal;font-size:15px}
+#notes{color:#c1d3e4;white-space:pre-line;overflow-wrap:anywhere}
+/* Sälem */
+:root{color-scheme:light;--panel:#fff;--mint:#214F43;--dim:#476259;--line:#C6D9D0;color:#193C34;background:#FAF9F5}
+header img{display:block} #back:not([hidden]){background:#E3EFE7}
+body:has(#back:not([hidden])) #sub{display:none}
+header{margin-bottom:20px}#stage{background:#E2EEE6;border-color:#C9DDD2}
+#message,#film{height:clamp(180px,29dvh,325px)}
+#message p,#notes{color:#36594B}
+#message{gap:8px}#message strong{font-size:clamp(20px,4.5vw,25px)}
+#message svg{height:36px}
+.primary,#tryClips{color:white;background:#214F43;border-color:#214F43}
+#tryClips:disabled{color:#456158;background:#E3EDE7;opacity:1;border-color:#cadbd1}
+#caption{color:var(--mint)}input[type=text],dialog{background:white}
+#review::backdrop{background:#193C34}
+#list .selected,#list .has.selected{color:white;background:#214F43;border-color:#214F43}
+#list .has{color:#164438;background:#D9EEE2;border-color:#91BAA7}
+#list button{border-radius:14px;font-weight:600}
+#list{margin:10px 0 5px}
+#error,.danger{color:#A0312F}
+#first{margin:0 0 14px}
+#first .bar{gap:5px;flex-wrap:wrap}
+#first h2{font-size:17px}
+#scope{color:var(--mint);background:transparent;padding:0 7px;font-size:14px;min-height:38px;border:none;text-decoration:underline;text-underline-offset:4px}
+#add{background:#D7E9DE;border-color:#BAD5C7}
+#status{margin-bottom:8px}
+:focus-visible{outline-color:#417E6F}
+#download{margin:8px 0;width:100%}
+@media(max-width:385px){#list button{font-size:14px;min-height:42px}#list{gap:5px}#first h2{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMjI2IDE1MzYgNjIyIiB3aWR0aD0iMTUzNiIgaGVpZ2h0PSI2MjIiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iU8OkbGVtIj48dGl0bGU+U8OkbGVtPC90aXRsZT48c3R5bGU+QG1lZGlhKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246bm8tcHJlZmVyZW5jZSl7LndhdmV7dHJhbnNmb3JtLW9yaWdpbjozNDJweCA2NjNweDthbmltYXRpb246d2F2ZSAxLjVzIGxpbmVhciBib3RofS5saW5lc3thbmltYXRpb246cHVsc2UgMS41cyBsaW5lYXIgYm90aH1Aa2V5ZnJhbWVzIHdhdmV7MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMC4wMDBkZWcpfTIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKC0wLjAyMGRlZyl9NC40NDQle3RyYW5zZm9ybTpyb3RhdGUoMC4xNjlkZWcpfTYuNjY3JXt0cmFuc2Zvcm06cm90YXRlKDAuNzYzZGVnKX04Ljg4OSV7dHJhbnNmb3JtOnJvdGF0ZSgxLjc2NmRlZyl9MTEuMTExJXt0cmFuc2Zvcm06cm90YXRlKDIuOTM0ZGVnKX0xMy4zMzMle3RyYW5zZm9ybTpyb3RhdGUoMy44ODdkZWcpfTE1LjU1NiV7dHJhbnNmb3JtOnJvdGF0ZSg0LjI4NWRlZyl9MTcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKDQuMjM1ZGVnKX0yMC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMy45MDhkZWcpfTIyLjIyMiV7dHJhbnNmb3JtOnJvdGF0ZSgzLjMyNWRlZyl9MjQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKDIuNTI0ZGVnKX0yNi42Njcle3RyYW5zZm9ybTpyb3RhdGUoMS41NThkZWcpfTI4Ljg4OSV7dHJhbnNmb3JtOnJvdGF0ZSgwLjQ5MGRlZyl9MzEuMTExJXt0cmFuc2Zvcm06cm90YXRlKC0xLjA3OWRlZyl9MzMuMzMzJXt0cmFuc2Zvcm06cm90YXRlKC0yLjk1MmRlZyl9MzUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKC00LjYzM2RlZyl9MzcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKC02LjAxMGRlZyl9NDAuMDAwJXt0cmFuc2Zvcm06cm90YXRlKC02Ljk5NGRlZyl9NDIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKC03LjUyMGRlZyl9NDQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKC03LjU1M2RlZyl9NDYuNjY3JXt0cmFuc2Zvcm06cm90YXRlKC03LjA5MmRlZyl9NDguODg5JXt0cmFuc2Zvcm06cm90YXRlKC02LjE2N2RlZyl9NTEuMTExJXt0cmFuc2Zvcm06cm90YXRlKC00LjgzOGRlZyl9NTMuMzMzJXt0cmFuc2Zvcm06cm90YXRlKC0zLjE5M2RlZyl9NTUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKC0xLjMzOGRlZyl9NTcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKDAuMzQxZGVnKX02MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMS4zOTBkZWcpfTYyLjIyMiV7dHJhbnNmb3JtOnJvdGF0ZSgyLjI4OWRlZyl9NjQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKDIuOTUyZGVnKX02Ni42Njcle3RyYW5zZm9ybTpyb3RhdGUoMy4zMjhkZWcpfTY4Ljg4OSV7dHJhbnNmb3JtOnJvdGF0ZSgzLjQwMGRlZyl9NzEuMTExJXt0cmFuc2Zvcm06cm90YXRlKDMuMTkyZGVnKX03My4zMzMle3RyYW5zZm9ybTpyb3RhdGUoMi43NTdkZWcpfTc1LjU1NiV7dHJhbnNmb3JtOnJvdGF0ZSgyLjE3M2RlZyl9NzcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKDEuNTI4ZGVnKX04MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMC45MDRkZWcpfTgyLjIyMiV7dHJhbnNmb3JtOnJvdGF0ZSgwLjM3M2RlZyl9ODQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKC0wLjAzN2RlZyl9ODYuNjY3JXt0cmFuc2Zvcm06cm90YXRlKC0wLjQ1OGRlZyl9ODguODg5JXt0cmFuc2Zvcm06cm90YXRlKC0wLjYyMmRlZyl9OTEuMTExJXt0cmFuc2Zvcm06cm90YXRlKC0wLjU4NWRlZyl9OTMuMzMzJXt0cmFuc2Zvcm06cm90YXRlKC0wLjQyN2RlZyl9OTUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKC0wLjIzNGRlZyl9OTcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKC0wLjA3OGRlZyl9MTAwLjAwMCV7dHJhbnNmb3JtOnJvdGF0ZSgtMC4wMDRkZWcpfX1Aa2V5ZnJhbWVzIHB1bHNlezAuMDAwJXtvcGFjaXR5OjEuMDAwfTIuMjIyJXtvcGFjaXR5OjAuOTk5fTQuNDQ0JXtvcGFjaXR5OjAuOTkxfTYuNjY3JXtvcGFjaXR5OjAuOTU4fTguODg5JXtvcGFjaXR5OjAuOTAzfTExLjExMSV7b3BhY2l0eTowLjgzOX0xMy4zMzMle29wYWNpdHk6MC43ODZ9MTUuNTU2JXtvcGFjaXR5OjAuNzY0fTE3Ljc3OCV7b3BhY2l0eTowLjc2N30yMC4wMDAle29wYWNpdHk6MC43ODV9MjIuMjIyJXtvcGFjaXR5OjAuODE3fTI0LjQ0NCV7b3BhY2l0eTowLjg2MX0yNi42Njcle29wYWNpdHk6MC45MTR9MjguODg5JXtvcGFjaXR5OjAuOTczfTMxLjExMSV7b3BhY2l0eTowLjk0MX0zMy4zMzMle29wYWNpdHk6MC44Mzh9MzUuNTU2JXtvcGFjaXR5OjAuNzQ1fTM3Ljc3OCV7b3BhY2l0eTowLjY2OX00MC4wMDAle29wYWNpdHk6MC42MTV9NDIuMjIyJXtvcGFjaXR5OjAuNTg2fTQ0LjQ0NCV7b3BhY2l0eTowLjU4NX00Ni42Njcle29wYWNpdHk6MC42MTB9NDguODg5JXtvcGFjaXR5OjAuNjYxfTUxLjExMSV7b3BhY2l0eTowLjczNH01My4zMzMle29wYWNpdHk6MC44MjR9NTUuNTU2JXtvcGFjaXR5OjAuOTI2fTU3Ljc3OCV7b3BhY2l0eTowLjk4MX02MC4wMDAle29wYWNpdHk6MC45MjR9NjIuMjIyJXtvcGFjaXR5OjAuODc0fTY0LjQ0NCV7b3BhY2l0eTowLjgzOH02Ni42Njcle29wYWNpdHk6MC44MTd9NjguODg5JXtvcGFjaXR5OjAuODEzfTcxLjExMSV7b3BhY2l0eTowLjgyNH03My4zMzMle29wYWNpdHk6MC44NDh9NzUuNTU2JXtvcGFjaXR5OjAuODgwfTc3Ljc3OCV7b3BhY2l0eTowLjkxNn04MC4wMDAle29wYWNpdHk6MC45NTB9ODIuMjIyJXtvcGFjaXR5OjAuOTgwfTg0LjQ0NCV7b3BhY2l0eTowLjk5OH04Ni42Njcle29wYWNpdHk6MC45NzV9ODguODg5JXtvcGFjaXR5OjAuOTY2fTkxLjExMSV7b3BhY2l0eTowLjk2OH05My4zMzMle29wYWNpdHk6MC45Nzd9OTUuNTU2JXtvcGFjaXR5OjAuOTg3fTk3Ljc3OCV7b3BhY2l0eTowLjk5Nn0xMDAuMDAwJXtvcGFjaXR5OjEuMDAwfX19PC9zdHlsZT4KIAogPHJlY3QgeD0iODgiIHk9IjI4OSIgd2lkdGg9IjQ5NiIgaGVpZ2h0PSI0OTYiIHJ4PSIxMTgiIGZpbGw9IiNDOURERDIiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzNiA1MzcpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtMzM2IC01MzcpIj4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiPjxwYXRoIGNsYXNzPSJ3YXZlIiBmaWxsPSIjMjE0RjQzIiAgZD0iTTIzOCA2NzAgTDE1NiA1MzMgQzEzNSA0OTUgMTc2IDQ3NCAxOTcgNTAzIEwyMzMgNTU0IFEyNDcgNTY2IDI0MCA1NDkgTDE5MCA0NTIgQzE3MCA0MTAgMjIwIDM5MyAyMzkgNDI0IEwyODQgNTE2IFEyOTQgNTI4IDI5MCA1MTAgTDI1NSAzOTUgQzI0MyAzNTMgMjk4IDMzNyAzMTEgMzc3IEwzNDQgNDkzIFEzNTQgNTA5IDM1MCA0ODQgTDMzNCA0MDEgQzMyNyAzNjIgMzgxIDM1MCAzODkgMzkyIFE0MTYgNTQ0IDQyOCA1NTggUTQzMyA1NjUgNDQwIDU1NyBDNDYwIDUzMyA0ODAgNTA5IDUwNyA1MTkgQzUyNSA1MjUgNTMyIDU0MyA1MTggNTYxIFE0NzQgNjE3IDQ1NCA2NjUgQzQxNiA3NTMgMjg3IDc1OSAyMzggNjcwWiIvPjwvZz4KIDxwYXRoIGNsYXNzPSJsaW5lcyIgb3BhY2l0eT0iMSIgZD0iTTQyOSA0MTAgUTQ3NCA0MjEgNDg1IDQ2OSBNNDUwIDM4MSBRNDk3IDM5MiA1MDggNDQwIE0xNjkgNjI1IFExNzMgNjY5IDIxNSA2ODcgTTE0MyA2NDkgUTE1MSA2OTMgMTk1IDcxMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjE0RjQzIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+CiA8ZyBmaWxsPSIjMTkzQzM0Ij48cGF0aCBkPSJNNzUyIDQ4NSBDNzMwIDQ3MSA3MDMgNDY3IDY5NiA0ODIgQzY4NSA1MDUgNzIzIDUwNiA3NTUgNTIzIEM4MTggNTU1IDc5OSA2NjIgNzE0IDY2OCBDNjQ5IDY3NCA2MDIgNjI3IDYyOSA1OTAgQzY0MCA1NzcgNjU1IDU3NyA2NjcgNTkwIEM2ODQgNjA4IDcxNCA2MTUgNzI3IDYwMSBDNzQ0IDU3OSA3MDQgNTcxIDY4MCA1NjAgQzYxNiA1MzMgNjE5IDQ1MyA2NzQgNDI1IEM3MTIgNDAzIDc3NSA0MTggNzg3IDQ0OCBDNzk2IDQ3NCA3NzcgNDk3IDc1MiA0ODVaIi8+CjxjaXJjbGUgY3g9Ijg0NyIgY3k9IjQ0MCIgcj0iMjkiLz48Y2lyY2xlIGN4PSI5MTMiIGN5PSI0NDAiIHI9IjI5Ii8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTg5OCA1NTEgQzg5OCA1MjIgODY2IDUyMSA4NDkgNTM3IEM4MjEgNTU3IDc5NyA1MjUgODE3IDUwMiBDODM4IDQ3NiA5MDIgNDY2IDkzMiA0OTUgUTk1NSA1MTUgOTU1IDU1MSBWNjQwIFE5NTUgNjY3IDkyOCA2NjcgUTkwNCA2NjcgOTAwIDY0NiBDODY3IDY4NSA3OTcgNjcwIDc5OCA2MTIgQzc5OCA1NjUgODM5IDU0NiA4OTggNTUxWiBNODk4IDU4NyBDODM4IDU3OSA4NDQgNjMxIDg3NyA2MjAgUTg5OSA2MTQgODk4IDU4N1oiLz4KPHJlY3QgeD0iOTcxIiB5PSI0MDYiIHdpZHRoPSI1NCIgaGVpZ2h0PSIyNjAiIHJ4PSIyNSIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMDkyIDU5MiBDMTA5OCA2MjAgMTEzMyA2MjQgMTE1NyA2MDcgQzExODQgNTkwIDEyMDQgNjI0IDExODQgNjQ2IEMxMTU0IDY4MCAxMDM1IDY5MSAxMDM1IDU3NSBDMTAzNSA0NTMgMTE5NyA0NDkgMTE5NiA1NjMgUTExOTYgNTkyIDExNzIgNTkyIFogTTEwOTEgNTU1IEgxMTQ1IEMxMTQ0IDUyMSAxMDk1IDUxNyAxMDkxIDU1NVoiLz4KPHBhdGggZD0iTTEyMDggNjQyIFY1MDYgUTEyMDggNDgxIDEyMzQgNDgxIFExMjU1IDQ4MSAxMjU5IDQ5NyBDMTI3OSA0NzQgMTMyMCA0NzUgMTMzOCA1MDIgQzEzNjMgNDY1IDE0NDkgNDY0IDE0NDkgNTQ4IFY2NDIgUTE0NDkgNjcwIDE0MTkgNjcwIFExMzkwIDY3MCAxMzkwIDY0MiBWNTY3IEMxMzkwIDUzNCAxMzU0IDUzNiAxMzU0IDU2NyBWNjQyIFExMzU0IDY2OSAxMzI2IDY2OSBRMTI5OCA2NjkgMTI5OCA2NDIgVjU2NyBDMTI5OCA1MzUgMTI2MyA1MzYgMTI2MyA1NjcgVjY0MiBRMTI2MyA2NjkgMTIzNSA2NjkgUTEyMDggNjY5IDEyMDggNjQyWiIvPjwvZz48L3N2Zz4=" width="138" height="56" alt="Sälem"></h1><span class="hint" id="sub">Фразы на РЖЯ</span><a id="back" hidden href="./#hands">← К жестам</a></header>
+<section id="first">
+ <div class="bar"><h2 id="groupName">Первая проверка</h2><small id="count" aria-live="polite"></small><button id="scope">Все фразы</button></div>
+ <div id="list"></div>
+</section>
+<section id="stage" aria-label="Показ фразы">
+ <div id="message">
+  <svg width="54" height="48" viewBox="0 0 54 48" aria-hidden="true"><rect x="4" y="4" width="46" height="33" rx="9"/><path d="M17 37l-7 7v-9M23 13l12 7-12 7z"/></svg>
+  <strong id="title">Выберите фразу</strong><p id="explain">Выберите исполнителя и нажмите «+ Видео». Для первой проверки добавьте три ролика одного человека.</p>
+ </div>
+ <video id="film" hidden muted playsinline controls preload="metadata" aria-label="Видео на РЖЯ"></video>
+ <p id="caption" hidden></p>
+</section>
+<div class="controls">
+ <select id="person" aria-label="Кто показывает фразу"><option value="f">Женщина</option><option value="m">Мужчина</option></select>
+ <select id="speed" aria-label="Скорость показа"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option></select>
+ <button id="add">+ Видео</button>
+</div>
+<form id="search"><input id="input" maxlength="160" type="text" autocomplete="off" placeholder="Введите фразу" aria-label="Русская фраза" enterkeyhint="go"><button class="primary" id="play">Показать</button></form>
+<div id="status" role="status"></div>
+<button id="tryClips" disabled>Проверить без подсказок</button>
+<div class="bar"><span class="hint">✓ Видео добавлено для этого исполнителя</span><button hidden class="danger" id="remove">Удалить</button></div>
+<details><summary>Как добавить видео и проверить перевод</summary>
+<p>Выберите фразу или введите свою. Попросите носителя РЖЯ передать весь смысл естественно. Снимайте без зеркального отражения. Лицо, руки и локти должны оставаться в кадре.</p>
+<p>Выберите исполнителя и нажмите «+ Видео». Подойдёт видео человека или готовая анимация. Для двух вариантов нужны отдельные файлы. Перед сохранением просмотрите ролик и проверьте смысл с носителем РЖЯ.</p>
+<p>Чтобы проверить понятность, добавьте несколько клипов одного исполнителя без встроенных субтитров и нажмите «Проверить без подсказок». Порядок случайный, сессия не сохраняется.</p>
+<p>Приложение ищет полное совпадение текста, учитывая вопросительный знак. Неподдерживаемая фраза останется на экране текстом. Автоматической генерации жестов здесь нет.</p>
+<p>Видео хранится в этом браузере, отдельно от словаря и аккаунта. Любой пользователь этого профиля браузера на этом сайте может его открыть. Очистка данных сайта удалит записи. Сохраните оригиналы отдельно. Удалите звук заранее, если он содержит личную информацию.</p>
+</details>
+</main>
+<dialog id="review" aria-label="Проверка понятности видео">
+ <div class="bar"><strong id="progress"></strong><button id="finish">Закрыть</button></div>
+ <video id="sample" muted playsinline controls aria-label="Запись без подсказки"></video>
+ <p id="result" aria-live="polite"></p>
+ <p id="notes"></p>
+ <button hidden id="download" class="primary">Сохранить итог в TXT</button>
+ <div class="controls">
+  <button id="again">Повторить</button><button id="reveal" class="primary">Открыть текст</button>
+  <button id="clearYes" class="primary" hidden>Смысл совпал</button><button id="clearNo" hidden>Пересмотреть</button>
+  <button id="skip" hidden>Пропустить</button>
+ </div>
+</dialog>
+<dialog id="editor" aria-labelledby="heading">
+ <div class="bar"><span class="label" id="label"></span><button id="cancel">Закрыть</button></div>
+ <h2 id="heading"></h2>
+ <p id="tip">Выберите запись до 40 МБ. Рекомендуем MP4 (H.264) или WebM.</p>
+ <input type="file" id="file" accept="video/mp4,video/webm" aria-label="Выбрать видео">
+ <p id="error" role="alert"></p>
+ <video id="preview" playsinline muted controls hidden aria-label="Предпросмотр"></video>
+ <label><input type="checkbox" id="approved"> У меня есть согласие на локальное использование записи. Фраза и видео соответствуют друг другу.</label>
+ <button class="primary" id="save" disabled>Сохранить на устройстве</button>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const prompts=["Здравствуйте!","Спасибо!","Я понимаю.","Я не понимаю.","Повторите, пожалуйста.","Напишите, пожалуйста.","Вам помочь?","Подождите, пожалуйста.","Сколько это стоит?","До свидания!"];
+// Only punctuation at the end of a statement is optional. Questions, negation,
+// numbers, ё, internal punctuation and word order remain significant.
+const key=s=>s.normalize("NFC").trim().replace(/\s+/gu," ").toLocaleLowerCase("ru").replace(/[.!]+$/u,"").trim();
+const identity=(s,p=$("person").value)=>JSON.stringify(["ru","rsl",p,key(s)]);
+const firstThree=[prompts[2],prompts[3],prompts[6]];
+let pilot=true;
+$("scope").onclick=()=>{pilot=!pilot;draw();say(storageNote()+(pilot?"Добавьте три ролика одного исполнителя.":"Можно добавить свою фразу через поле ввода."));};
+const current=()=>$("input").value.trim();
+const who=()=>$("person").selectedOptions[0].textContent;
+const say=s=>$("status").textContent=s;
+const names=new Map(), temporary=new Map();
+let db, seq=0, filmUrl, previewUrl, draft, saving=false;
+function request(op,data){
+  if(!db){
+    if(op==="put") temporary.set(data.id,data);
+    if(op==="delete") temporary.delete(data);
+    return Promise.resolve(op==="get"?temporary.get(data):undefined);
+  }
+  return new Promise((resolve,reject)=>{
+    const read=op==="get"||op==="list";
+    const tx=db.transaction("clips",read?"readonly":"readwrite");
+    const store=tx.objectStore("clips");
+    const req=op==="list"?store.openCursor():store[op](data);
+    if(op==="list")req.onsuccess=()=>{
+      const c=req.result;if(c){names.set(c.key,c.value.text);c.continue();}
+    };
+    tx.oncomplete=()=>resolve(op==="list"?undefined:req.result);
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+const storageNote=()=>db?"":"Только до закрытия страницы. ";
+async function openStorage(){
+  try{
+    db=await new Promise((res,rej)=>{
+      const r=indexedDB.open("rsl_phrase_movies_v1",1);
+      r.onupgradeneeded=()=>r.result.createObjectStore("clips",{keyPath:"id"});
+      r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+    });
+    await request("list");
+  }catch(e){db?.close();db=null;names.clear();$("save").textContent="Использовать до закрытия";}
+  $("add").disabled=false;draw();say(storageNote()+(names.size?"Выберите фразу с отметкой ✓.":"Начните с одной записи на РЖЯ."));
+}
+function draw(){
+  const list=$("list"), known=new Map(prompts.map(t=>[key(t),t]));
+  for(const text of names.values())known.set(key(text),text);
+  $("groupName").textContent=pilot?"Первая проверка":"Фразы на РЖЯ";
+  $("scope").textContent=pilot?"Все фразы":"К трём фразам";
+  const pool=pilot?firstThree:[...known.values()];
+  list.replaceChildren();let count=0;
+  for(const text of pool){
+    const b=document.createElement("button"), has=names.has(identity(text));
+    if(has)count++;
+    b.textContent=(has?"✓ ":"")+text;
+    b.classList.toggle("has",has);b.classList.toggle("selected",key(current())===key(text));
+    b.onclick=()=>{$("input").value=text;show();};list.append(b);
+  }
+  $("tryClips").disabled=pilot?count!==3:!count;
+  $("tryClips").textContent=pilot&&count<3?"Проверка без подсказок · "+count+"/3":"Проверить без подсказок";
+  $("count").textContent=count+" из "+pool.length;
+  $("remove").hidden=!names.has(identity(current()));
+  $("add").textContent=$("remove").hidden?"+ Видео":"Заменить";
+}
+function clearFilm(){
+  seq++;const v=$("film");v.pause();v.onerror=null;v.onloadedmetadata=null;
+  v.removeAttribute("src");v.load();v.hidden=true;
+  if(filmUrl)URL.revokeObjectURL(filmUrl);filmUrl=null;
+  $("message").hidden=false;$("caption").hidden=true;
+  $("play").textContent="Показать";
+}
+function message(text,help){$("title").textContent=text;$("explain").textContent=help;}
+async function show(){
+  clearFilm();draw();
+  const text=current(),id=identity(text),token=seq;
+  if(pilot&&key(text)&&!firstThree.some(t=>key(t)===key(text))){pilot=false;draw();}
+  if(!key(text)){message("Выберите фразу","Или введите её в поле ниже.");say(storageNote()+"Введите текст.");return;}
+  message(text,"Для этого варианта видео пока нет.");
+  if(!names.has(id)){
+    const other=$("person").value==="m"?"f":"m";
+    say(storageNote()+(names.has(identity(text,other))?"Есть другой вариант. Смените исполнителя.":"Показан исходный текст. Можно добавить видео."));
+    return;
+  }
+  try{
+    const rec=await request("get",id);if(seq!==token)return;
+    if(!rec){names.delete(id);draw();say("Запись недоступна.");return;}
+    const v=$("film");
+    $("message").hidden=true;v.hidden=false;
+    $("caption").textContent=text;$("caption").hidden=false;$("play").textContent="Повторить";
+    v.onerror=()=>{if(seq===token){clearFilm();message(text,"Видео не воспроизводится. Замените файл.");say("Проверьте формат записи.");}};
+    v.onloadedmetadata=()=>v.playbackRate=Number($("speed").value);
+    filmUrl=URL.createObjectURL(rec.file);v.src=filmUrl;v.muted=true;
+    say(storageNote()+who()+" · запись на устройстве");
+    try{await v.play();}catch(e){if(seq===token)say("Нажмите ▶ в окне видео.");}
+  }catch(e){if(seq===token)say("Ошибка чтения записи. Откройте страницу заново.");}
+}
+$("search").onsubmit=e=>{e.preventDefault();$("input").blur();show();};
+$("input").oninput=()=>{clearFilm();draw();message(current()||"Выберите фразу","Нажмите «Показать» для поиска точного совпадения.");say(storageNote());};
+$("speed").onchange=()=>$("film").playbackRate=Number($("speed").value);
+$("person").onchange=()=>{try{localStorage.setItem("rsl_performer",$("person").value);}catch{} show();};
+try{if(localStorage.getItem("rsl_performer")==="m")$("person").value="m";}catch{}
+function release(){
+  const v=$("preview");v.onloadeddata=v.onerror=null;v.pause();v.removeAttribute("src");v.load();v.hidden=true;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;draft=null;
+  $("approved").checked=false;$("save").disabled=true;$("error").textContent="";
+}
+$("add").onclick=()=>{
+  if(!key(current())){$("input").focus();say("Сначала выберите или введите фразу.");return;}
+  $("film").pause();release();$("file").value="";
+  $("heading").textContent=current();
+  $("label").textContent=who()+(names.has(identity(current()))?" · замена":" · новая запись");
+  $("editor").showModal();
+};
+$("cancel").onclick=()=>$("editor").close();
+$("editor").oncancel=e=>{if(saving)e.preventDefault();};
+$("editor").onclose=release;
+$("approved").onchange=()=>$("save").disabled=!draft||!$("approved").checked||saving;
+$("file").onchange=()=>{
+  release();const f=$("file").files[0];if(!f)return;
+  if(!f.size||f.size>40*1024*1024||!/^video\/(mp4|webm)$/i.test(f.type)){
+    $("error").textContent="Выберите непустой MP4 или WebM до 40 МБ.";return;
+  }
+  const v=$("preview");
+  v.onerror=()=>{draft=null;$("save").disabled=true;$("error").textContent="Не удалось открыть видео. Проверьте кодек.";};
+  v.onloadeddata=()=>{if(v.videoWidth&&v.videoHeight){draft=f;$("approved").onchange();}};
+  previewUrl=URL.createObjectURL(f);v.hidden=false;v.src=previewUrl;v.load();
+};
+$("save").onclick=async()=>{
+  if(!draft||!$("approved").checked||saving)return;
+  const text=current(),id=identity(text);
+  saving=true;$("cancel").disabled=$("file").disabled=$("save").disabled=true;
+  try{
+    // Keep a snapshot of the selected clip even if the source file is later moved.
+    const file=new Blob([await draft.arrayBuffer()],{type:draft.type});
+    await request("put",{id,text,file});names.set(id,text);$("editor").close();show();
+  }catch(e){$("error").textContent="Сохранить не удалось. Проверьте свободное место и разрешения браузера.";}
+  finally{saving=false;$("cancel").disabled=$("file").disabled=false;$("approved").onchange();}
+};
+$("remove").onclick=async()=>{
+  const id=identity(current());
+  if(!names.has(id)||!confirm("Удалить видео «"+current()+"» ("+who()+") с устройства?"))return;
+  clearFilm();
+  try{await request("delete",id);names.delete(id);show();}catch{say("Удалить запись не удалось.");}
+};
+// Each round is kept in memory. Only recordings for the selected performer
+// are included. No titles, stored filenames, scores or choices are transmitted.
+let round=null, sampleUrl=null, step=0;
+function dropSample(){
+  step++;
+  const v=$("sample");v.onloadeddata=v.onerror=null;v.pause();v.removeAttribute("src");v.load();
+  if(sampleUrl) URL.revokeObjectURL(sampleUrl);
+  sampleUrl=null;
+}
+function reviewButtons(...ids){
+  for(const id of ["again","reveal","clearYes","clearNo","skip"]) $(id).hidden=!ids.includes(id);
+}
+async function nextSample(){
+  dropSample();reviewButtons();
+  const token=step,r=round,v=$("sample");
+  if(!r)return;
+  $("download").hidden=true;$("result").textContent="";$("notes").textContent="";
+  if(r.i===r.items.length){
+    $("download").hidden=false;v.hidden=true;$("progress").textContent="Проверка завершена";
+    $("result").textContent="Смысл совпал в "+(r.i-r.retry.length-r.skipped.length)+" из "+r.i;
+    $("notes").textContent=[
+      r.retry.length?"Пересмотреть\n"+r.retry.join("\n"):"",
+      r.skipped.length?"Без оценки\n"+r.skipped.join("\n"):"",
+      "Сохраните итог до закрытия. В файле будут только фразы и оценки."
+    ].filter(Boolean).join("\n\n");
+    return;
+  }
+  $("progress").textContent="Видео "+(r.i+1)+" из "+r.items.length;
+  $("notes").textContent="Посмотрите видео и передайте смысл своими словами или жестами. Затем откройте текст.";
+  const fail=()=>{
+    if(token!==step)return;
+    reviewButtons("skip");$("notes").textContent="Видео недоступно. Проверьте запись после просмотра.";
+  };
+  try{
+    const rec=await request("get",r.items[r.i].id);if(token!==step)return;
+    if(!rec){fail();return;}
+    v.hidden=false;v.muted=true;v.onerror=fail;
+    v.onloadeddata=()=>{
+      if(token!==step)return;
+      v.playbackRate=Number($("speed").value);
+      reviewButtons("again","reveal");
+    };
+    sampleUrl=URL.createObjectURL(rec.file);v.src=sampleUrl;
+    try{await v.play();}catch{ /* Native controls remain available. */ }
+  }catch{fail();}
+}
+$("tryClips").onclick=()=>{
+  const items=[];
+  for(const [id,text] of names)if(id===identity(text)&&(!pilot||firstThree.some(t=>key(t)===key(text))))items.push({id,text});
+  if(pilot&&items.length!==3)return;
+  if(!items.length)return;
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];
+  }
+  $("film").pause();round={i:0,items,retry:[],skipped:[]};
+  $("review").showModal();return nextSample();
+};
+$("again").onclick=async()=>{const v=$("sample");v.currentTime=0;try{await v.play();}catch{}};
+$("reveal").onclick=()=>{
+  if(!round||$("reveal").hidden)return;
+  $("result").textContent=round.items[round.i].text;
+  $("notes").textContent="Совпал ли смысл? Обратите внимание на отрицание, вопрос и направление действия.";
+  reviewButtons("again","clearYes","clearNo");
+};
+for(const id of ["clearYes","clearNo","skip"]) $(id).onclick=()=>{
+  if(!round||$(id).hidden)return;
+  const item=round.items[round.i++];
+  if(id==="clearNo")round.retry.push(item.text);
+  if(id==="skip")round.skipped.push(item.text);
+  return nextSample();
+};
+function summary(r){
+  if(!r||r.i!==r.items.length)return "";
+  return ["Sälem · Проверка понимания",...r.items.map(({text})=>
+    text+" — "+(r.skipped.includes(text)?"без оценки":r.retry.includes(text)?"пересмотреть":"смысл совпал"))].join("\n");
+}
+$("download").onclick=()=>{
+  const report=summary(round);if(!report)return;
+  const url=URL.createObjectURL(new Blob(["\ufeff",report],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="salem-"+Date.now()+".txt";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+$("finish").onclick=()=>$("review").close();
+$("review").onclose=()=>{dropSample();round=null;$("result").textContent=$("notes").textContent="";};
+if(location.protocol.startsWith("http")&&location.pathname.endsWith("/rsl-phrases.html")){
+  $("back").hidden=false;
+  if("serviceWorker" in navigator && window.isSecureContext && !["localhost","127.0.0.1","[::1]"].includes(location.hostname)){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+  if(location.search==="?dist")$("back").href="rsl-translator.html#hands";
+}
+window.addEventListener("pagehide",()=>{$("film").pause();$("preview").pause();$("sample").pause();});
+$("add").disabled=true;draw();openStorage();
+</script>
+</body>
+</html>

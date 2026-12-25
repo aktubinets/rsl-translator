@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0f1220" />
+<meta name="theme-color" content="#193C34" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Жесты" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🤟%3C/text%3E%3C/svg%3E" />
-<title>База жестов — словарь переводчика</title>
+<meta name="apple-mobile-web-app-title" content="Sälem" />
+<link rel="icon" href="icons/icon-192.png" />
+<title>Sälem · База жестов — словарь переводчика</title>
 <style>
   :root{
-    color-scheme:dark;
-    --bg:#0f1220; --panel:#181c2e; --panel2:#20253b; --line:#2c3350;
-    --text:#f2f3f7; --muted:#a3acc8; --accent:#0a84ff; --accent2:#30d158;
-    --tint:#4da3ff; --fill:rgba(120,126,156,.24); --fill2:rgba(120,126,156,.38); --hair:rgba(255,255,255,.09);
+    color-scheme:light;
+    --bg:#FAF9F5; --panel:#FFFFFF; --panel2:#EEF5F0; --line:#C6D9D0;
+    --text:#193C34; --muted:#476259; --accent:#214F43; --accent2:#216950;
+    --tint:#214F43; --fill:#E4EFE8; --fill2:#C9DDD2; --hair:#D8E5DE;
     --ease-out:cubic-bezier(.23,1,.32,1);
-    --warn:#ff9f0a; --danger:#ff453a; --rec:#ff453a;
+    --warn:#89500F; --danger:#AC3028; --rec:#AC3028;
   }
   *{box-sizing:border-box}
   body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased}
-  header{padding:8px 16px; min-height:56px; border-bottom:.5px solid var(--hair); display:flex; align-items:center; gap:10px; background:rgba(15,18,32,.82); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px)}
+  header{padding:8px 16px; min-height:56px; border-bottom:.5px solid var(--hair); display:flex; align-items:center; gap:10px; background:#193C34; -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px)}
   header h1{font-size:20px; margin:0; font-weight:700; letter-spacing:-.02em; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   header button, header a.btn{min-height:38px; border-radius:999px; font-size:15px; padding:0 14px}
   header #swapBtn{width:40px; padding:0}
@@ -63,14 +63,14 @@
   .cands.show{display:flex}
   .cand{display:grid; grid-template-columns:1fr auto; gap:3px 10px}
   .cand span:last-of-type{color:var(--muted); font-variant-numeric:tabular-nums}
-  .cand .b{grid-column:1/3; height:4px; border-radius:4px; background:#2c3350; overflow:hidden}
+  .cand .b{grid-column:1/3; height:4px; border-radius:4px; background:#C6D9D0; overflow:hidden}
   .cand .b i{display:block; height:100%; background:var(--accent)}
   .cand.win .b i{background:var(--accent2)} .cand.win span:first-child{font-weight:650}
   .countdown{position:absolute; inset:0; z-index:7; display:none; align-items:center; justify-content:center; flex-direction:column; gap:8px; background:rgba(0,0,0,.45); backdrop-filter:blur(2px)}
-  .countdown .num{font-size:120px; font-weight:800; color:#fff; text-shadow:0 0 36px rgba(108,140,255,.9); line-height:1}
+  .countdown .num{font-size:120px; font-weight:800; color:#fff; text-shadow:0 0 36px rgba(201,221,210,.8); line-height:1}
   .countdown .lbl{font-size:15px; color:var(--text); background:rgba(0,0,0,.55); padding:6px 14px; border-radius:20px}
   /* шкала движения с отметками порогов */
-  .meter{position:relative; height:8px; background:#10131f; border-radius:6px; margin-top:10px; overflow:hidden}
+  .meter{position:relative; height:8px; background:#E2EEE6; border-radius:6px; margin-top:10px; overflow:hidden}
   .meter .fill{height:100%; width:0; background:var(--accent); transition:width .08s linear}
   .meter i{position:absolute; top:0; bottom:0; width:2px; background:var(--warn); opacity:.9}
 
@@ -86,15 +86,15 @@
   button:focus-visible, a.btn:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .chip:focus-visible{outline:2px solid var(--tint); outline-offset:2px}
   .ic{width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round} .ic.solid{fill:currentColor; stroke-width:1.5}
   button.primary, a.btn.primary{background:var(--accent); color:#fff}                  /* главное действие */
-  button.good{background:var(--accent2); color:#04210f}
+  button.good{background:var(--accent2); color:#fff}
   button.rec{background:var(--rec); color:#fff}                                           /* запись */
-  button.tint{background:rgba(10,132,255,.2); color:var(--tint)}                          /* второстепенное действие */
+  button.tint{background:#C9DDD2; color:var(--tint)}                          /* второстепенное действие */
   button.ghost, a.btn.ghost{background:transparent; color:var(--tint); padding:0 10px; font-weight:500}   /* «текстовая» кнопка */
-  button.danger{background:rgba(255,69,58,.18); color:#ff6a61; padding:0 16px; font-weight:600}          /* удаление */
+  button.danger{background:#FCE6E4; color:#9E3028; padding:0 16px; font-weight:600}          /* удаление */
   button:disabled{opacity:.35; cursor:default}
   input[type=text], input[type=email], input[type=password], select{background:var(--fill); color:var(--text); border:0; border-radius:12px; min-height:44px; padding:0 14px; font:inherit; font-size:17px}
-  input::placeholder{color:rgba(235,238,250,.4)}
-  select{-webkit-appearance:none; appearance:none; padding-right:34px; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23a3acc8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-size:12px 8px}
+  input::placeholder{color:#546B62}
+  select{-webkit-appearance:none; appearance:none; padding-right:34px; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23214F43' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-size:12px 8px}
   input[type=text], input[type=email], input[type=password]{min-width:140px; flex:1}
   input[type=range]{accent-color:var(--accent); flex:1; min-width:120px}
   h3{margin:2px 0 10px; font-size:13px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px}
@@ -106,13 +106,13 @@
   .chip b{color:var(--accent2)} .chip .t{font-size:11px; color:var(--muted)}
   .chip .x{position:relative; width:22px; height:22px; min-height:0; padding:0; margin-right:-5px; border-radius:50%; background:var(--fill2); color:var(--text); font-size:10px; font-weight:700; opacity:.8}
   .chip .x::after{content:""; position:absolute; inset:-9px}
-  .sentence{min-height:2.7em; max-height:30vh; overflow:auto; background:#10131f; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; font-size:clamp(24px,4.4vw,40px); font-weight:650; line-height:1.2; word-break:break-word}
+  .sentence{min-height:2.7em; max-height:30vh; overflow:auto; background:#E2EEE6; border:1px dashed var(--line); border-radius:12px; padding:12px 14px; font-size:clamp(24px,4.4vw,40px); font-weight:650; line-height:1.2; word-break:break-word}
   .sentence:empty::before{content:"Покажи жест — здесь появится текст"; color:var(--muted); font-size:15px; font-weight:400}
   .acts{margin-top:10px; flex-wrap:nowrap} .acts button{flex:1 1 0; min-width:0; min-height:50px; padding:0 8px; border-radius:14px; font-size:17px}
   .acts button span{min-width:0; overflow:hidden; text-overflow:ellipsis}
   .acts #spaceBtn{flex:0 0 56px}
   .empty{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding:12px 14px; border:1px solid var(--warn); border-radius:12px; font-size:15px}
-  .avbox{position:relative; background:#10131f; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:1/1}
+  .avbox{position:relative; background:#E2EEE6; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:1/1}
   .avbox canvas{width:100%; height:100%; display:block; object-fit:contain}
   .chips.scroll{flex-wrap:nowrap; overflow-x:auto; margin-top:0; padding-bottom:4px; scrollbar-width:thin} .chips.scroll .chip{white-space:nowrap; flex:none}
   .panel h3:not(:first-child){margin-top:22px}
@@ -123,20 +123,20 @@
   .slider .val{font-size:12px; color:var(--muted); min-width:52px; text-align:right; font-variant-numeric:tabular-nums}
   /* переключатели вместо галочек */
   .check{display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; gap:14px; margin-top:0; padding:9px 0; font-size:15px; line-height:1.3; border-top:.5px solid var(--hair); cursor:pointer}
-  .check input{-webkit-appearance:none; appearance:none; flex:none; position:relative; width:51px; height:31px; margin:0; border-radius:31px; background:rgba(120,126,156,.4); cursor:pointer; transition:background-color 200ms ease}
+  .check input{-webkit-appearance:none; appearance:none; flex:none; position:relative; width:51px; height:31px; margin:0; border-radius:31px; background:#8C9F96; cursor:pointer; transition:background-color 200ms ease}
   .check input::before{content:""; position:absolute; left:2px; top:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.3); transition:transform 220ms var(--ease-out)}
   .check input:checked{background:var(--accent2)} .check input:checked::before{transform:translateX(20px)}
   .slider + .check{margin-top:12px}
-  details.settings{margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#141829}
+  details.settings{margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#F6F9F6}
   details.settings summary{cursor:pointer; font-size:14px; font-weight:600}
-  .barwrap{height:6px; background:#10131f; border-radius:6px; overflow:hidden; margin-top:8px}
+  .barwrap{height:6px; background:#E2EEE6; border-radius:6px; overflow:hidden; margin-top:8px}
   .bar{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .15s}
 
   /* --- уведомления --- */
-  .toast{position:fixed; left:50%; bottom:22px; transform:translate(-50%,12px); z-index:90; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(92vw,580px); padding:12px 16px; border-radius:18px; background:rgba(34,37,52,.94); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid var(--hair); font-size:15px; line-height:1.4; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .toast{position:fixed; left:50%; bottom:22px; transform:translate(-50%,12px); z-index:90; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(92vw,580px); padding:12px 16px; border-radius:18px; background:#193C34; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid var(--hair); font-size:15px; line-height:1.4; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 8px 30px rgba(0,0,0,.5)}
   .toast.show{opacity:1; transform:translate(-50%,0); pointer-events:auto}
   .toast.ok{border-color:var(--accent2)} .toast.warn{border-color:var(--warn)} .toast.bad{border-color:var(--danger)}
-  .toast button{min-height:32px; padding:0 12px; border-radius:999px; font-size:14px; background:rgba(10,132,255,.2); color:var(--tint)}
+  .toast button{min-height:32px; padding:0 12px; border-radius:999px; font-size:14px; background:#C9DDD2; color:var(--tint)}
   [data-page=tr] .toast{bottom:auto; top:58px}
 
   /* --- окно записей слова --- */
@@ -144,7 +144,7 @@
   .modal.show{display:flex}
   .mcard{width:min(760px,100%); max-height:92vh; overflow:auto}
   .tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; margin:12px 0}
-  .tile{background:#10131f; border:1px solid var(--line); border-radius:12px; padding:6px}
+  .tile{background:#E2EEE6; border:1px solid var(--line); border-radius:12px; padding:6px}
   .tile canvas{width:100%; aspect-ratio:1; display:block}
   .tile .row{justify-content:space-between; flex-wrap:nowrap} .tile .t{font-size:11px; color:var(--muted)}
   .tile .x{width:26px; height:26px; min-height:0; padding:0; border-radius:50%; background:var(--fill2); color:var(--text); font-size:11px; font-weight:700}
@@ -181,10 +181,30 @@
   body[data-page=tr] .avbox{flex:1; min-height:0; aspect-ratio:auto}
   #avatarPlayBtn{width:44px; padding:0; border-radius:50%} #avatarPlayBtn .ic{margin-left:2px}
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+  header, .toast{color:#FAF9F5;--tint:#FAF9F5;--fill:#315C50;--hair:#477064}
+  header #toTr{color:#FAF9F5}
+  .toast button{color:#193C34}
+  header :focus-visible,.stage :focus-visible{outline-color:#C9DDD2}
+  .stage,.avbox,.tile{color:#FAF9F5;--text:#FAF9F5;--muted:#E4EFE8;--accent2:#82E8AA;--warn:#FFCA78;--danger:#FF9E98}
+  .avbox,.tile{background:#102D27;--fill2:#315C50}
+  .stage{background:#102D27}
+  .stage #startBtn{background:#C9DDD2;color:#193C34}
+  .stage .cand .b i{background:#C9DDD2}
+  .stage .cand.win .b i{background:var(--accent2)}
+  .sentence{background:#F5F9F6;border-style:solid}
+  .startup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;background:#FAF9F5}
+  .startup img{width:min(64%,300px);height:auto;max-height:45%}
+  body[data-page=tr].cam-wait:not(.cam-on) .startup{display:flex}
+  body[data-page=tr] .startup{z-index:2}
+  @media(max-height:520px){body[data-page=tr]{overflow-y:auto}body[data-page=tr] .stagecard,body[data-page=tr] .avbox{min-height:172px}body[data-page=tr] .wrap{flex:none}body[data-page=tr] #modeAvatar.active{min-height:auto}}
+  header #swapBtn, #avatarPlayBtn{background:#C9DDD2;color:#193C34}
+  #toPhrases{background:#C9DDD2;color:#193C34}
+  @media(max-width:385px){header{padding:6px 8px;gap:6px}header h1{font-size:16px}header img.tr-only{width:26px;height:26px}}
 </style>
 </head>
 <body data-page="base" data-mode="teach">
 <header>
+  <img class="tr-only" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijg4IDI4OSA0OTYgNDk2IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTw6RsZW0iPjx0aXRsZT5Tw6RsZW08L3RpdGxlPjxzdHlsZT5AbWVkaWEocHJlZmVycy1yZWR1Y2VkLW1vdGlvbjpuby1wcmVmZXJlbmNlKXsud2F2ZXt0cmFuc2Zvcm0tb3JpZ2luOjM0MnB4IDY2M3B4O2FuaW1hdGlvbjp3YXZlIDEuNXMgbGluZWFyIGJvdGh9LmxpbmVze2FuaW1hdGlvbjpwdWxzZSAxLjVzIGxpbmVhciBib3RofUBrZXlmcmFtZXMgd2F2ZXswLjAwMCV7dHJhbnNmb3JtOnJvdGF0ZSgwLjAwMGRlZyl9Mi4yMjIle3RyYW5zZm9ybTpyb3RhdGUoLTAuMDIwZGVnKX00LjQ0NCV7dHJhbnNmb3JtOnJvdGF0ZSgwLjE2OWRlZyl9Ni42Njcle3RyYW5zZm9ybTpyb3RhdGUoMC43NjNkZWcpfTguODg5JXt0cmFuc2Zvcm06cm90YXRlKDEuNzY2ZGVnKX0xMS4xMTEle3RyYW5zZm9ybTpyb3RhdGUoMi45MzRkZWcpfTEzLjMzMyV7dHJhbnNmb3JtOnJvdGF0ZSgzLjg4N2RlZyl9MTUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKDQuMjg1ZGVnKX0xNy43Nzgle3RyYW5zZm9ybTpyb3RhdGUoNC4yMzVkZWcpfTIwLjAwMCV7dHJhbnNmb3JtOnJvdGF0ZSgzLjkwOGRlZyl9MjIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKDMuMzI1ZGVnKX0yNC40NDQle3RyYW5zZm9ybTpyb3RhdGUoMi41MjRkZWcpfTI2LjY2NyV7dHJhbnNmb3JtOnJvdGF0ZSgxLjU1OGRlZyl9MjguODg5JXt0cmFuc2Zvcm06cm90YXRlKDAuNDkwZGVnKX0zMS4xMTEle3RyYW5zZm9ybTpyb3RhdGUoLTEuMDc5ZGVnKX0zMy4zMzMle3RyYW5zZm9ybTpyb3RhdGUoLTIuOTUyZGVnKX0zNS41NTYle3RyYW5zZm9ybTpyb3RhdGUoLTQuNjMzZGVnKX0zNy43Nzgle3RyYW5zZm9ybTpyb3RhdGUoLTYuMDEwZGVnKX00MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoLTYuOTk0ZGVnKX00Mi4yMjIle3RyYW5zZm9ybTpyb3RhdGUoLTcuNTIwZGVnKX00NC40NDQle3RyYW5zZm9ybTpyb3RhdGUoLTcuNTUzZGVnKX00Ni42Njcle3RyYW5zZm9ybTpyb3RhdGUoLTcuMDkyZGVnKX00OC44ODkle3RyYW5zZm9ybTpyb3RhdGUoLTYuMTY3ZGVnKX01MS4xMTEle3RyYW5zZm9ybTpyb3RhdGUoLTQuODM4ZGVnKX01My4zMzMle3RyYW5zZm9ybTpyb3RhdGUoLTMuMTkzZGVnKX01NS41NTYle3RyYW5zZm9ybTpyb3RhdGUoLTEuMzM4ZGVnKX01Ny43Nzgle3RyYW5zZm9ybTpyb3RhdGUoMC4zNDFkZWcpfTYwLjAwMCV7dHJhbnNmb3JtOnJvdGF0ZSgxLjM5MGRlZyl9NjIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKDIuMjg5ZGVnKX02NC40NDQle3RyYW5zZm9ybTpyb3RhdGUoMi45NTJkZWcpfTY2LjY2NyV7dHJhbnNmb3JtOnJvdGF0ZSgzLjMyOGRlZyl9NjguODg5JXt0cmFuc2Zvcm06cm90YXRlKDMuNDAwZGVnKX03MS4xMTEle3RyYW5zZm9ybTpyb3RhdGUoMy4xOTJkZWcpfTczLjMzMyV7dHJhbnNmb3JtOnJvdGF0ZSgyLjc1N2RlZyl9NzUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKDIuMTczZGVnKX03Ny43Nzgle3RyYW5zZm9ybTpyb3RhdGUoMS41MjhkZWcpfTgwLjAwMCV7dHJhbnNmb3JtOnJvdGF0ZSgwLjkwNGRlZyl9ODIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKDAuMzczZGVnKX04NC40NDQle3RyYW5zZm9ybTpyb3RhdGUoLTAuMDM3ZGVnKX04Ni42Njcle3RyYW5zZm9ybTpyb3RhdGUoLTAuNDU4ZGVnKX04OC44ODkle3RyYW5zZm9ybTpyb3RhdGUoLTAuNjIyZGVnKX05MS4xMTEle3RyYW5zZm9ybTpyb3RhdGUoLTAuNTg1ZGVnKX05My4zMzMle3RyYW5zZm9ybTpyb3RhdGUoLTAuNDI3ZGVnKX05NS41NTYle3RyYW5zZm9ybTpyb3RhdGUoLTAuMjM0ZGVnKX05Ny43Nzgle3RyYW5zZm9ybTpyb3RhdGUoLTAuMDc4ZGVnKX0xMDAuMDAwJXt0cmFuc2Zvcm06cm90YXRlKC0wLjAwNGRlZyl9fUBrZXlmcmFtZXMgcHVsc2V7MC4wMDAle29wYWNpdHk6MS4wMDB9Mi4yMjIle29wYWNpdHk6MC45OTl9NC40NDQle29wYWNpdHk6MC45OTF9Ni42Njcle29wYWNpdHk6MC45NTh9OC44ODkle29wYWNpdHk6MC45MDN9MTEuMTExJXtvcGFjaXR5OjAuODM5fTEzLjMzMyV7b3BhY2l0eTowLjc4Nn0xNS41NTYle29wYWNpdHk6MC43NjR9MTcuNzc4JXtvcGFjaXR5OjAuNzY3fTIwLjAwMCV7b3BhY2l0eTowLjc4NX0yMi4yMjIle29wYWNpdHk6MC44MTd9MjQuNDQ0JXtvcGFjaXR5OjAuODYxfTI2LjY2NyV7b3BhY2l0eTowLjkxNH0yOC44ODkle29wYWNpdHk6MC45NzN9MzEuMTExJXtvcGFjaXR5OjAuOTQxfTMzLjMzMyV7b3BhY2l0eTowLjgzOH0zNS41NTYle29wYWNpdHk6MC43NDV9MzcuNzc4JXtvcGFjaXR5OjAuNjY5fTQwLjAwMCV7b3BhY2l0eTowLjYxNX00Mi4yMjIle29wYWNpdHk6MC41ODZ9NDQuNDQ0JXtvcGFjaXR5OjAuNTg1fTQ2LjY2NyV7b3BhY2l0eTowLjYxMH00OC44ODkle29wYWNpdHk6MC42NjF9NTEuMTExJXtvcGFjaXR5OjAuNzM0fTUzLjMzMyV7b3BhY2l0eTowLjgyNH01NS41NTYle29wYWNpdHk6MC45MjZ9NTcuNzc4JXtvcGFjaXR5OjAuOTgxfTYwLjAwMCV7b3BhY2l0eTowLjkyNH02Mi4yMjIle29wYWNpdHk6MC44NzR9NjQuNDQ0JXtvcGFjaXR5OjAuODM4fTY2LjY2NyV7b3BhY2l0eTowLjgxN302OC44ODkle29wYWNpdHk6MC44MTN9NzEuMTExJXtvcGFjaXR5OjAuODI0fTczLjMzMyV7b3BhY2l0eTowLjg0OH03NS41NTYle29wYWNpdHk6MC44ODB9NzcuNzc4JXtvcGFjaXR5OjAuOTE2fTgwLjAwMCV7b3BhY2l0eTowLjk1MH04Mi4yMjIle29wYWNpdHk6MC45ODB9ODQuNDQ0JXtvcGFjaXR5OjAuOTk4fTg2LjY2NyV7b3BhY2l0eTowLjk3NX04OC44ODkle29wYWNpdHk6MC45NjZ9OTEuMTExJXtvcGFjaXR5OjAuOTY4fTkzLjMzMyV7b3BhY2l0eTowLjk3N305NS41NTYle29wYWNpdHk6MC45ODd9OTcuNzc4JXtvcGFjaXR5OjAuOTk2fTEwMC4wMDAle29wYWNpdHk6MS4wMDB9fX08L3N0eWxlPgogCiA8cmVjdCB4PSI4OCIgeT0iMjg5IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExOCIgZmlsbD0iI0M5REREMiIvPgogPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzM2IDUzNykgc2NhbGUoMSkgdHJhbnNsYXRlKC0zMzYgLTUzNykiPgogPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSI+PHBhdGggY2xhc3M9IndhdmUiIGZpbGw9IiMyMTRGNDMiICBkPSJNMjM4IDY3MCBMMTU2IDUzMyBDMTM1IDQ5NSAxNzYgNDc0IDE5NyA1MDMgTDIzMyA1NTQgUTI0NyA1NjYgMjQwIDU0OSBMMTkwIDQ1MiBDMTcwIDQxMCAyMjAgMzkzIDIzOSA0MjQgTDI4NCA1MTYgUTI5NCA1MjggMjkwIDUxMCBMMjU1IDM5NSBDMjQzIDM1MyAyOTggMzM3IDMxMSAzNzcgTDM0NCA0OTMgUTM1NCA1MDkgMzUwIDQ4NCBMMzM0IDQwMSBDMzI3IDM2MiAzODEgMzUwIDM4OSAzOTIgUTQxNiA1NDQgNDI4IDU1OCBRNDMzIDU2NSA0NDAgNTU3IEM0NjAgNTMzIDQ4MCA1MDkgNTA3IDUxOSBDNTI1IDUyNSA1MzIgNTQzIDUxOCA1NjEgUTQ3NCA2MTcgNDU0IDY2NSBDNDE2IDc1MyAyODcgNzU5IDIzOCA2NzBaIi8+PC9nPgogPHBhdGggY2xhc3M9ImxpbmVzIiBvcGFjaXR5PSIxIiBkPSJNNDI5IDQxMCBRNDc0IDQyMSA0ODUgNDY5IE00NTAgMzgxIFE0OTcgMzkyIDUwOCA0NDAgTTE2OSA2MjUgUTE3MyA2NjkgMjE1IDY4NyBNMTQzIDY0OSBRMTUxIDY5MyAxOTUgNzExIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMTRGNDMiIHN0cm9rZS13aWR0aD0iMTYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz4KIDwvc3ZnPg==" alt="Sälem" width="32" height="32" style="border-radius:9px">
   <h1 id="pgTitle">База жестов</h1>
   <button class="primary tr-only" id="swapBtn" type="button" aria-label="Сменить направление перевода" title="Сменить направление перевода"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12m0 0-3.5-3.5M18 8l-3.5 3.5M18 16H6m0 0 3.5-3.5M6 16l3.5 3.5"/></svg></button>
   <a class="btn tr-only" id="toBase" href="./"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14.5H7.5A2.5 2.5 0 0 0 5 20V5.5Z"/><path d="M5 20a2.5 2.5 0 0 0 2.5 1H19"/></svg>База</a>
@@ -195,6 +215,7 @@
   <div class="card stagecard">
     <div class="stage mirror" id="stage" data-st="off">
       <video id="video" playsinline muted></video>
+      <div class="startup" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMjI2IDE1MzYgNjIyIiB3aWR0aD0iMTUzNiIgaGVpZ2h0PSI2MjIiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iU8OkbGVtIj48dGl0bGU+U8OkbGVtPC90aXRsZT48c3R5bGU+QG1lZGlhKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246bm8tcHJlZmVyZW5jZSl7LndhdmV7dHJhbnNmb3JtLW9yaWdpbjozNDJweCA2NjNweDthbmltYXRpb246d2F2ZSAxLjVzIGxpbmVhciBib3RofS5saW5lc3thbmltYXRpb246cHVsc2UgMS41cyBsaW5lYXIgYm90aH1Aa2V5ZnJhbWVzIHdhdmV7MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMC4wMDBkZWcpfTIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKC0wLjAyMGRlZyl9NC40NDQle3RyYW5zZm9ybTpyb3RhdGUoMC4xNjlkZWcpfTYuNjY3JXt0cmFuc2Zvcm06cm90YXRlKDAuNzYzZGVnKX04Ljg4OSV7dHJhbnNmb3JtOnJvdGF0ZSgxLjc2NmRlZyl9MTEuMTExJXt0cmFuc2Zvcm06cm90YXRlKDIuOTM0ZGVnKX0xMy4zMzMle3RyYW5zZm9ybTpyb3RhdGUoMy44ODdkZWcpfTE1LjU1NiV7dHJhbnNmb3JtOnJvdGF0ZSg0LjI4NWRlZyl9MTcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKDQuMjM1ZGVnKX0yMC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMy45MDhkZWcpfTIyLjIyMiV7dHJhbnNmb3JtOnJvdGF0ZSgzLjMyNWRlZyl9MjQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKDIuNTI0ZGVnKX0yNi42Njcle3RyYW5zZm9ybTpyb3RhdGUoMS41NThkZWcpfTI4Ljg4OSV7dHJhbnNmb3JtOnJvdGF0ZSgwLjQ5MGRlZyl9MzEuMTExJXt0cmFuc2Zvcm06cm90YXRlKC0xLjA3OWRlZyl9MzMuMzMzJXt0cmFuc2Zvcm06cm90YXRlKC0yLjk1MmRlZyl9MzUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKC00LjYzM2RlZyl9MzcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKC02LjAxMGRlZyl9NDAuMDAwJXt0cmFuc2Zvcm06cm90YXRlKC02Ljk5NGRlZyl9NDIuMjIyJXt0cmFuc2Zvcm06cm90YXRlKC03LjUyMGRlZyl9NDQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKC03LjU1M2RlZyl9NDYuNjY3JXt0cmFuc2Zvcm06cm90YXRlKC03LjA5MmRlZyl9NDguODg5JXt0cmFuc2Zvcm06cm90YXRlKC02LjE2N2RlZyl9NTEuMTExJXt0cmFuc2Zvcm06cm90YXRlKC00LjgzOGRlZyl9NTMuMzMzJXt0cmFuc2Zvcm06cm90YXRlKC0zLjE5M2RlZyl9NTUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKC0xLjMzOGRlZyl9NTcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKDAuMzQxZGVnKX02MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMS4zOTBkZWcpfTYyLjIyMiV7dHJhbnNmb3JtOnJvdGF0ZSgyLjI4OWRlZyl9NjQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKDIuOTUyZGVnKX02Ni42Njcle3RyYW5zZm9ybTpyb3RhdGUoMy4zMjhkZWcpfTY4Ljg4OSV7dHJhbnNmb3JtOnJvdGF0ZSgzLjQwMGRlZyl9NzEuMTExJXt0cmFuc2Zvcm06cm90YXRlKDMuMTkyZGVnKX03My4zMzMle3RyYW5zZm9ybTpyb3RhdGUoMi43NTdkZWcpfTc1LjU1NiV7dHJhbnNmb3JtOnJvdGF0ZSgyLjE3M2RlZyl9NzcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKDEuNTI4ZGVnKX04MC4wMDAle3RyYW5zZm9ybTpyb3RhdGUoMC45MDRkZWcpfTgyLjIyMiV7dHJhbnNmb3JtOnJvdGF0ZSgwLjM3M2RlZyl9ODQuNDQ0JXt0cmFuc2Zvcm06cm90YXRlKC0wLjAzN2RlZyl9ODYuNjY3JXt0cmFuc2Zvcm06cm90YXRlKC0wLjQ1OGRlZyl9ODguODg5JXt0cmFuc2Zvcm06cm90YXRlKC0wLjYyMmRlZyl9OTEuMTExJXt0cmFuc2Zvcm06cm90YXRlKC0wLjU4NWRlZyl9OTMuMzMzJXt0cmFuc2Zvcm06cm90YXRlKC0wLjQyN2RlZyl9OTUuNTU2JXt0cmFuc2Zvcm06cm90YXRlKC0wLjIzNGRlZyl9OTcuNzc4JXt0cmFuc2Zvcm06cm90YXRlKC0wLjA3OGRlZyl9MTAwLjAwMCV7dHJhbnNmb3JtOnJvdGF0ZSgtMC4wMDRkZWcpfX1Aa2V5ZnJhbWVzIHB1bHNlezAuMDAwJXtvcGFjaXR5OjEuMDAwfTIuMjIyJXtvcGFjaXR5OjAuOTk5fTQuNDQ0JXtvcGFjaXR5OjAuOTkxfTYuNjY3JXtvcGFjaXR5OjAuOTU4fTguODg5JXtvcGFjaXR5OjAuOTAzfTExLjExMSV7b3BhY2l0eTowLjgzOX0xMy4zMzMle29wYWNpdHk6MC43ODZ9MTUuNTU2JXtvcGFjaXR5OjAuNzY0fTE3Ljc3OCV7b3BhY2l0eTowLjc2N30yMC4wMDAle29wYWNpdHk6MC43ODV9MjIuMjIyJXtvcGFjaXR5OjAuODE3fTI0LjQ0NCV7b3BhY2l0eTowLjg2MX0yNi42Njcle29wYWNpdHk6MC45MTR9MjguODg5JXtvcGFjaXR5OjAuOTczfTMxLjExMSV7b3BhY2l0eTowLjk0MX0zMy4zMzMle29wYWNpdHk6MC44Mzh9MzUuNTU2JXtvcGFjaXR5OjAuNzQ1fTM3Ljc3OCV7b3BhY2l0eTowLjY2OX00MC4wMDAle29wYWNpdHk6MC42MTV9NDIuMjIyJXtvcGFjaXR5OjAuNTg2fTQ0LjQ0NCV7b3BhY2l0eTowLjU4NX00Ni42Njcle29wYWNpdHk6MC42MTB9NDguODg5JXtvcGFjaXR5OjAuNjYxfTUxLjExMSV7b3BhY2l0eTowLjczNH01My4zMzMle29wYWNpdHk6MC44MjR9NTUuNTU2JXtvcGFjaXR5OjAuOTI2fTU3Ljc3OCV7b3BhY2l0eTowLjk4MX02MC4wMDAle29wYWNpdHk6MC45MjR9NjIuMjIyJXtvcGFjaXR5OjAuODc0fTY0LjQ0NCV7b3BhY2l0eTowLjgzOH02Ni42Njcle29wYWNpdHk6MC44MTd9NjguODg5JXtvcGFjaXR5OjAuODEzfTcxLjExMSV7b3BhY2l0eTowLjgyNH03My4zMzMle29wYWNpdHk6MC44NDh9NzUuNTU2JXtvcGFjaXR5OjAuODgwfTc3Ljc3OCV7b3BhY2l0eTowLjkxNn04MC4wMDAle29wYWNpdHk6MC45NTB9ODIuMjIyJXtvcGFjaXR5OjAuOTgwfTg0LjQ0NCV7b3BhY2l0eTowLjk5OH04Ni42Njcle29wYWNpdHk6MC45NzV9ODguODg5JXtvcGFjaXR5OjAuOTY2fTkxLjExMSV7b3BhY2l0eTowLjk2OH05My4zMzMle29wYWNpdHk6MC45Nzd9OTUuNTU2JXtvcGFjaXR5OjAuOTg3fTk3Ljc3OCV7b3BhY2l0eTowLjk5Nn0xMDAuMDAwJXtvcGFjaXR5OjEuMDAwfX19PC9zdHlsZT4KIAogPHJlY3QgeD0iODgiIHk9IjI4OSIgd2lkdGg9IjQ5NiIgaGVpZ2h0PSI0OTYiIHJ4PSIxMTgiIGZpbGw9IiNDOURERDIiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzNiA1MzcpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtMzM2IC01MzcpIj4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiPjxwYXRoIGNsYXNzPSJ3YXZlIiBmaWxsPSIjMjE0RjQzIiAgZD0iTTIzOCA2NzAgTDE1NiA1MzMgQzEzNSA0OTUgMTc2IDQ3NCAxOTcgNTAzIEwyMzMgNTU0IFEyNDcgNTY2IDI0MCA1NDkgTDE5MCA0NTIgQzE3MCA0MTAgMjIwIDM5MyAyMzkgNDI0IEwyODQgNTE2IFEyOTQgNTI4IDI5MCA1MTAgTDI1NSAzOTUgQzI0MyAzNTMgMjk4IDMzNyAzMTEgMzc3IEwzNDQgNDkzIFEzNTQgNTA5IDM1MCA0ODQgTDMzNCA0MDEgQzMyNyAzNjIgMzgxIDM1MCAzODkgMzkyIFE0MTYgNTQ0IDQyOCA1NTggUTQzMyA1NjUgNDQwIDU1NyBDNDYwIDUzMyA0ODAgNTA5IDUwNyA1MTkgQzUyNSA1MjUgNTMyIDU0MyA1MTggNTYxIFE0NzQgNjE3IDQ1NCA2NjUgQzQxNiA3NTMgMjg3IDc1OSAyMzggNjcwWiIvPjwvZz4KIDxwYXRoIGNsYXNzPSJsaW5lcyIgb3BhY2l0eT0iMSIgZD0iTTQyOSA0MTAgUTQ3NCA0MjEgNDg1IDQ2OSBNNDUwIDM4MSBRNDk3IDM5MiA1MDggNDQwIE0xNjkgNjI1IFExNzMgNjY5IDIxNSA2ODcgTTE0MyA2NDkgUTE1MSA2OTMgMTk1IDcxMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjE0RjQzIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+CiA8ZyBmaWxsPSIjMTkzQzM0Ij48cGF0aCBkPSJNNzUyIDQ4NSBDNzMwIDQ3MSA3MDMgNDY3IDY5NiA0ODIgQzY4NSA1MDUgNzIzIDUwNiA3NTUgNTIzIEM4MTggNTU1IDc5OSA2NjIgNzE0IDY2OCBDNjQ5IDY3NCA2MDIgNjI3IDYyOSA1OTAgQzY0MCA1NzcgNjU1IDU3NyA2NjcgNTkwIEM2ODQgNjA4IDcxNCA2MTUgNzI3IDYwMSBDNzQ0IDU3OSA3MDQgNTcxIDY4MCA1NjAgQzYxNiA1MzMgNjE5IDQ1MyA2NzQgNDI1IEM3MTIgNDAzIDc3NSA0MTggNzg3IDQ0OCBDNzk2IDQ3NCA3NzcgNDk3IDc1MiA0ODVaIi8+CjxjaXJjbGUgY3g9Ijg0NyIgY3k9IjQ0MCIgcj0iMjkiLz48Y2lyY2xlIGN4PSI5MTMiIGN5PSI0NDAiIHI9IjI5Ii8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTg5OCA1NTEgQzg5OCA1MjIgODY2IDUyMSA4NDkgNTM3IEM4MjEgNTU3IDc5NyA1MjUgODE3IDUwMiBDODM4IDQ3NiA5MDIgNDY2IDkzMiA0OTUgUTk1NSA1MTUgOTU1IDU1MSBWNjQwIFE5NTUgNjY3IDkyOCA2NjcgUTkwNCA2NjcgOTAwIDY0NiBDODY3IDY4NSA3OTcgNjcwIDc5OCA2MTIgQzc5OCA1NjUgODM5IDU0NiA4OTggNTUxWiBNODk4IDU4NyBDODM4IDU3OSA4NDQgNjMxIDg3NyA2MjAgUTg5OSA2MTQgODk4IDU4N1oiLz4KPHJlY3QgeD0iOTcxIiB5PSI0MDYiIHdpZHRoPSI1NCIgaGVpZ2h0PSIyNjAiIHJ4PSIyNSIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMDkyIDU5MiBDMTA5OCA2MjAgMTEzMyA2MjQgMTE1NyA2MDcgQzExODQgNTkwIDEyMDQgNjI0IDExODQgNjQ2IEMxMTU0IDY4MCAxMDM1IDY5MSAxMDM1IDU3NSBDMTAzNSA0NTMgMTE5NyA0NDkgMTE5NiA1NjMgUTExOTYgNTkyIDExNzIgNTkyIFogTTEwOTEgNTU1IEgxMTQ1IEMxMTQ0IDUyMSAxMDk1IDUxNyAxMDkxIDU1NVoiLz4KPHBhdGggZD0iTTEyMDggNjQyIFY1MDYgUTEyMDggNDgxIDEyMzQgNDgxIFExMjU1IDQ4MSAxMjU5IDQ5NyBDMTI3OSA0NzQgMTMyMCA0NzUgMTMzOCA1MDIgQzEzNjMgNDY1IDE0NDkgNDY0IDE0NDkgNTQ4IFY2NDIgUTE0NDkgNjcwIDE0MTkgNjcwIFExMzkwIDY3MCAxMzkwIDY0MiBWNTY3IEMxMzkwIDUzNCAxMzU0IDUzNiAxMzU0IDU2NyBWNjQyIFExMzU0IDY2OSAxMzI2IDY2OSBRMTI5OCA2NjkgMTI5OCA2NDIgVjU2NyBDMTI5OCA1MzUgMTI2MyA1MzYgMTI2MyA1NjcgVjY0MiBRMTI2MyA2NjkgMTIzNSA2NjkgUTEyMDggNjY5IDEyMDggNjQyWiIvPjwvZz48L3N2Zz4=" alt=""></div>
       <canvas id="canvas"></canvas>
       <div class="badge" id="status">Камера выключена</div>
       <div class="cands" id="cands" aria-live="off"></div>
@@ -223,6 +244,9 @@
 
     <!-- ПЕРЕВОДЧИК: текст → жест -->
     <div id="modeAvatar" class="mode">
+      <div class="row" style="justify-content:space-between"><span class="hint">Схема рук</span>
+        <a class="btn tint" id="toPhrases" href="rsl-phrases.html">Видео фраз на РЖЯ →</a>
+      </div>
       <div class="avbox">
         <canvas id="avatarCanvas" width="760" height="760"></canvas>
         <div class="badge" id="avatarTitle">—</div>
@@ -233,7 +257,7 @@
         <input type="text" id="avatarInput" placeholder="введите слово или фразу" aria-label="Слово или фраза" enterkeyhint="go" />
         <button class="primary" id="avatarPlayBtn" type="button" aria-label="Показать жест" title="Показать жест"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg></button>
       </div>
-      <div class="hint" id="avatarPlan"></div>
+      <div class="hint" id="avatarPlan" role="status" style="overflow:auto;max-height:20dvh;overflow-wrap:anywhere"></div>
     </div>
 
     <!-- БАЗА ЖЕСТОВ -->
@@ -1155,11 +1179,13 @@ const RSL=(function(){
     try{
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext) throw new Error("INSECURE");
       setStatus("Загружаю библиотеку распознавания…");
-      await loadLib();
+      await loadLib(); if(mode==="avatar") return;
       if(!hands){ hands=new Hands({locateFile:f=>libBase+f}); applyHandsOptions(); hands.onResults(onResults); }
       setStatus("Запрашиваю камеру…");
       stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:640},height:{ideal:480}}});
+      if(mode==="avatar"){stopStream();return;}
       video.srcObject=stream; await video.play();
+      if(mode==="avatar"){stopStream();return;}
       camOn=true; gotFirst=false; lastT=0; lastPresentUI=null; VM.toggle(); meter.reset(); seg.reset(); recent.length=0; document.body.classList.add("cam-on");
       stage.classList.toggle("mirror",facing==="user"); stage.dataset.st="idle";
       setStatus("Загружаю модель рук… в первый раз это может занять до минуты");
@@ -1191,9 +1217,9 @@ const RSL=(function(){
     requestAnimationFrame(loop);
   }
   function drawHand(lm,W,H){
-    ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle="#6c8cff";
+    ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle="#FFCB81";
     for(const [a,b] of HC){ ctx.beginPath(); ctx.moveTo(lm[a].x*W,lm[a].y*H); ctx.lineTo(lm[b].x*W,lm[b].y*H); ctx.stroke(); }
-    ctx.fillStyle="#46d39a"; for(const p of lm){ ctx.beginPath(); ctx.arc(p.x*W,p.y*H,3.5,0,6.3); ctx.fill(); }
+    ctx.fillStyle="#7CE8BF"; for(const p of lm){ ctx.beginPath(); ctx.arc(p.x*W,p.y*H,3.5,0,6.3); ctx.fill(); }
   }
   const MAXM=4;  // правая граница шкалы движения
   function onResults(r){
@@ -1367,9 +1393,9 @@ const RSL=(function(){
     for(let h=0;h<2;h++){
       const a=A.fr[i0][h]||A.fr[i1][h], b=A.fr[i1][h]||a; if(!a) continue;
       const X=q=>W-((a[q*2]+(b[q*2]-a[q*2])*w)*sc+ox), Y=q=>(a[q*2+1]+(b[q*2+1]-a[q*2+1])*w)*sc+oy;   // зеркально, как в кадре
-      c.lineWidth=lw; c.lineCap="round"; c.strokeStyle=h===0?"#6c8cff":"#46d39a";
+      c.lineWidth=lw; c.lineCap="round"; c.strokeStyle=h===0?"#FFCB81":"#7CE8BF";
       for(const [u,v] of HC){ c.beginPath(); c.moveTo(X(u),Y(u)); c.lineTo(X(v),Y(v)); c.stroke(); }
-      c.fillStyle="#e8ecf6"; for(let q=0;q<PTS;q++){ c.beginPath(); c.arc(X(q),Y(q),lw*0.8,0,6.3); c.fill(); }
+      c.fillStyle="#FAF9F5"; for(let q=0;q<PTS;q++){ c.beginPath(); c.arc(X(q),Y(q),lw*0.8,0,6.3); c.fill(); }
     }
   }
   // самая типичная запись слова (а не первая попавшаяся)
@@ -1441,6 +1467,12 @@ const RSL=(function(){
   function playPhrase(text){
     const plan=RSL.planText(text,allLabels()), el=$("#avatarPlan");
     if(!plan.length){ el.innerHTML=""; avPlay([],false); return; }
+    // Не показывать обрывок фразы, особенно если пропало отрицание.
+    if(plan.some(t=>t.items.some(it=>it.kind==="missing"))){
+      avPlay([],false);
+      el.textContent="Есть неизвестные буквы или слова. Оставлен полный текст: "+text;
+      return;
+    }
     el.innerHTML=plan.map(t=>{
       if(t.items[0].kind==="sign") return `<b style="color:var(--accent2)">${esc(t.word)}</b>`;
       return `${esc(t.word)} → <span class="muted">по буквам:</span> `+t.items.map(it=>it.kind==="letter"?esc(it.ch):`<span style="color:var(--danger)">${esc(it.ch)}?</span>`).join("·");
@@ -1456,6 +1488,9 @@ const RSL=(function(){
       box.appendChild(c);
     }
   }
+  $("#avatarInput").addEventListener("input",()=>{
+    avPlay([],false); $("#avatarEmpty").style.display="none"; $("#avatarPlan").textContent="";
+  });
   $("#avatarPlayBtn").onclick=()=>playPhrase($("#avatarInput").value);
   $("#avatarInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.target.blur(); playPhrase($("#avatarInput").value); } });
 
@@ -1777,6 +1812,8 @@ const RSL=(function(){
   const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if("serviceWorker" in navigator&&!local&&window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
+  if(PAGE==="tr" && location.hash==="#hands") mode="avatar";
+  if(/rsl-translator[.]html$/.test(location.pathname)) $("#toPhrases").href="rsl-phrases.html?dist";
   renderSentence(); renderAll(); switchMode(mode);
   init();
   window.__rsl={get dataset(){ return dataset; },get base(){ return baseSet; },get tokens(){ return tokens; },get mode(){ return mode; },get camOn(){ return camOn; },get hands(){ return nHands; },page:PAGE,S,seg,Sync,VM};   // для отладки из консоли

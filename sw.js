@@ -1,20 +1,42 @@
-// Работа без сети. Страница: сначала сеть (чтобы обновления приходили сразу), без сети — сохранённая копия.
-// Библиотеки из vendor/ не меняются: берём сохранённые, а в первый раз скачиваем и запоминаем.
-const CACHE = "rsl-v2";
-self.addEventListener("install", e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(["./", "rsl-baza.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"])).catch(() => {}).then(() => self.skipWaiting())
-));
-self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
-));
-self.addEventListener("fetch", e => {
-  const req = e.request, url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin) return;       // облако и чужие сайты не трогаем
-  if (url.pathname.endsWith(".onnx")) return;                                     // большие файлы моделей не кэшируем
-  const put = res => { if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
-  if (url.pathname.includes("/vendor/")) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(put)));
-  } else {
-    e.respondWith(fetch(req).then(put).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match("./"))));
-  }
+// Кэш этого приложения отделён от других сайтов на том же домене GitHub Pages.
+const SCOPE = self.registration.scope;
+const PREFIX = "salem:" + SCOPE + ":";
+const CACHE = PREFIX + "pilot-1";
+const SHELL = ["./", "index.html", "rsl-baza.html", "rsl-phrases.html",
+  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+  "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+self.addEventListener("install", event => event.waitUntil((async()=>{
+  const cache = await caches.open(CACHE);
+  await cache.addAll(SHELL.map(file=>new Request(new URL(file,SCOPE),{cache:"reload"})));
+  await self.skipWaiting();
+})()));
+self.addEventListener("activate", event => event.waitUntil((async()=>{
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener("fetch", event => {
+  const req=event.request, url=new URL(req.url);
+  if(req.method!=="GET" || !req.url.startsWith(SCOPE) || url.pathname.endsWith(".onnx") || req.headers.has("range"))return;
+  const vendor=url.pathname.includes("/vendor/");
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    if(vendor){
+      const saved=await cache.match(req);
+      if(saved)return saved;
+    }
+    try{
+      const res=await fetch(req);
+      if(res.ok && res.status===200){
+        try{await cache.put(req,res.clone());}catch{/* При переполнении хранилища всё равно показываем сетевой ответ. */}
+      }
+      return res;
+    }catch{
+      const saved=await cache.match(req,{ignoreSearch:true});
+      if(saved)return saved;
+      // Отсутствующая модель не должна получать HTML вместо бинарного файла.
+      if(req.mode==="navigate")return (await cache.match(new URL("./",SCOPE)))||Response.error();
+      return new Response("",{status:503});
+    }
+  })());
 });
